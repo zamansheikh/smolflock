@@ -664,6 +664,11 @@ class RunCommand extends Command<int> {
         help: 'A value for the skill, such as to=French. Can be repeated.',
       )
       ..addOption('out', help: 'Write results to this file as JSON lines.')
+      ..addFlag(
+        'recursive',
+        negatable: false,
+        help: 'Also read the .txt and .md files in folders inside a folder.',
+      )
       ..addFlag('quiet', negatable: false, help: 'Do not show progress.');
   }
 
@@ -672,10 +677,12 @@ class RunCommand extends Command<int> {
   @override
   final description =
       'Do a job with your flock.\n\n'
-      'Reads the files, or standard input if there are none. With --url or\n'
+      'Reads the files, or standard input if there are none. A folder\n'
+      'stands for the .txt and .md files in it, sorted by name;\n'
+      '--recursive also looks in the folders inside it. With --url or\n'
       '--cmd, this device works too.';
   @override
-  final invocation = 'smolflock run <skill> [files]';
+  final invocation = 'smolflock run <skill> [files or folders]';
 
   @override
   Future<int> run() async {
@@ -689,12 +696,9 @@ class RunCommand extends Command<int> {
       params[param.substring(0, i)] = param.substring(i + 1);
     }
     final files = args.rest.skip(1).toList();
-    final inputs = {
-      if (files.isEmpty)
-        'input': await utf8.decodeStream(stdin)
-      else
-        for (final file in files) file: await File(file).readAsString(),
-    };
+    final inputs = files.isEmpty
+        ? {'input': await utf8.decodeStream(stdin)}
+        : await readRunInputs(files, recursive: args.flag('recursive'));
     // Says what is missing before it looks for devices.
     for (final text in inputs.values) {
       skill.jobsFor(text, source: '', params: params);
