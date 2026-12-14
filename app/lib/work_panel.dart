@@ -26,6 +26,7 @@ class _WorkPanelState extends State<WorkPanel> {
   static const _looks = {
     'summarize': (Icons.short_text_rounded, 'Summarize'),
     'translate': (Icons.translate_rounded, 'Translate'),
+    'proofread': (Icons.spellcheck_rounded, 'Proofread'),
     'classify': (Icons.label_outline_rounded, 'Label'),
     'extract': (Icons.data_object_rounded, 'Extract'),
   };

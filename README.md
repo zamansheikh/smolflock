@@ -255,7 +255,7 @@ SmolFlock is young and moving quickly.
 | Joining by code, finding devices, encryption | ✅ Ready |
 | Connecting over the internet | ✅ Tested, new |
 | Looking things up in Wikipedia | ✅ [Measured](docs/benchmarks.md#looking-things-up), new |
-| Summarize, translate, classify, extract | ✅ Ready |
+| Summarize, translate, proofread, classify, extract | ✅ Ready |
 | [Teams of experts](docs/experts.md) | ✅ [Measured](docs/benchmarks.md#a-real-team-of-experts), tried with a Pixel 6 and a Mac, needs testers with several phones |
 | Mac app | ✅ Tested |
 | Windows app | 🧪 Installs and starts in automated tests, needs testers |

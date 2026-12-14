@@ -2,6 +2,8 @@
 
 ## 0.4.1 (not released yet)
 
+- **Proofread** skill: correct spelling and grammar paragraph by paragraph, in the app and
+  on the command line.
 - **Report a harmful answer** with the flag below it. Only that answer is sent, and your
   question if you want.
 - The AI refuses hateful, sexual and violent texts more reliably.
