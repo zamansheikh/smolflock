@@ -34,5 +34,6 @@ flutter:
     - experts/translategemma/
     - skills/classify/
     - skills/extract/
+    - skills/simplify/
     - skills/summarize/
     - skills/translate/

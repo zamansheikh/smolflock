@@ -28,6 +28,7 @@ class _WorkPanelState extends State<WorkPanel> {
     'translate': (Icons.translate_rounded, 'Translate'),
     'classify': (Icons.label_outline_rounded, 'Label'),
     'extract': (Icons.data_object_rounded, 'Extract'),
+    'simplify': (Icons.lightbulb_outline_rounded, 'Simplify'),
   };
   static const _questions = {
     'sentences': ('Longest summary, in sentences', ''),

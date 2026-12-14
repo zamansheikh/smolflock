@@ -8,7 +8,13 @@ import 'link.dart';
 
 /// The skills that come with the app, in the order they are shown.
 Future<List<Skill>> loadSkills() async => [
-  for (final name in ['summarize', 'translate', 'classify', 'extract'])
+  for (final name in [
+    'summarize',
+    'translate',
+    'classify',
+    'extract',
+    'simplify',
+  ])
     Skill.parse(
       await rootBundle.loadString('packages/smolflock/skills/$name/skill.yaml'),
     ),

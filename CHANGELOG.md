@@ -2,6 +2,8 @@
 
 ## 0.4.1 (not released yet)
 
+- **Simplify** skill: rewrite a hard text in simple words, keeping every date,
+  amount and name.
 - **Report a harmful answer** with the flag below it. Only that answer is sent, and your
   question if you want.
 - The AI refuses hateful, sexual and violent texts more reliably.
