@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,30 @@ import 'package:smolflock/smolflock.dart';
 
 import 'flock_bird.dart';
 import 'work.dart';
+
+/// Whether this device can save the results of Work to a file. Only a
+/// computer can: `file_selector` has no save dialog on Android.
+bool get canSaveWorkResults =>
+    Platform.isLinux || Platform.isMacOS || Platform.isWindows;
+
+/// Asks where to save [text] and writes it there as a text file. Returns
+/// false, and writes nothing, if the dialog is cancelled.
+Future<bool> saveWorkResults(
+  String text, {
+  Future<FileSaveLocation?> Function()? chooseLocation,
+}) async {
+  final location =
+      await (chooseLocation ??
+          () => getSaveLocation(
+            acceptedTypeGroups: const [
+              XTypeGroup(label: 'Text', extensions: ['txt']),
+            ],
+            suggestedName: 'smolflock-results.txt',
+          ))();
+  if (location == null) return false;
+  await File(location.path).writeAsString(text);
+  return true;
+}
 
 /// Choose a skill, add text or files, and watch the flock do it.
 class WorkPanel extends StatefulWidget {
@@ -370,6 +395,25 @@ class _Results extends StatelessWidget {
           Expanded(
             child: Text(_summary, style: const TextStyle(color: Brand.mist)),
           ),
+          if (canSaveWorkResults)
+            TextButton.icon(
+              onPressed: () async {
+                try {
+                  if (!await saveWorkResults(_all)) return;
+                } on FileSystemException catch (e) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Could not save: ${e.message}')),
+                  );
+                  return;
+                }
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(const SnackBar(content: Text('Saved')));
+              },
+              icon: const Icon(Icons.save_alt_rounded, size: 18),
+              label: const Text('Save'),
+            ),
           TextButton.icon(
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: _all));

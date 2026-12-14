@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smolflock/smolflock.dart';
@@ -73,6 +74,28 @@ void main() {
     await lender.stop();
     await link.close();
   });
+
+  test(
+    'saving the results writes them, and cancelling writes nothing',
+    () async {
+      final target = File('${folder.path}/results.txt');
+      expect(
+        await saveWorkResults(
+          '# a.txt\n\none\n\n# b.txt\n\ntwo',
+          chooseLocation: () async => FileSaveLocation(target.path),
+        ),
+        isTrue,
+      );
+      expect(target.readAsStringSync(), '# a.txt\n\none\n\n# b.txt\n\ntwo');
+
+      final cancelled = File('${folder.path}/cancelled.txt');
+      expect(
+        await saveWorkResults('one', chooseLocation: () async => null),
+        isFalse,
+      );
+      expect(cancelled.existsSync(), isFalse);
+    },
+  );
 
   for (final size in [const Size(1080, 760), const Size(420, 560)]) {
     testWidgets('the computer layout fits in $size', (tester) async {
