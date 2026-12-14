@@ -104,10 +104,12 @@ void main() {
     final jobs = skill.jobsFor(
       'Pay by 1 May 2026.\n\nAsk Mrs. Ito.',
       source: 'x',
+      params: {'language': 'English'},
     );
     expect(jobs, hasLength(2));
-    expect(jobs.first.prompt, contains('short sentences and common words'));
-    expect(jobs.first.prompt, contains('dates, amounts, names'));
+    expect(jobs.first.prompt, contains('simple English'));
+    expect(jobs.first.prompt, contains('short sentences'));
+    expect(jobs.first.prompt, contains('date, time, amount'));
     expect(jobs.first.prompt, contains('Pay by 1 May 2026.'));
     expect(jobs.last.prompt, contains('Ask Mrs. Ito.'));
   });

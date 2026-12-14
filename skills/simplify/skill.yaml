@@ -1,15 +1,18 @@
 name: simplify
-description: Rewrite a text in simple words, paragraph by paragraph.
+description: Rewrite a hard text in simple words, in the same language.
 
 system: You rewrite hard texts in simple language. You keep every fact.
 prompt: |
-  Rewrite this text in simple words. Use short sentences and common words.
-  Explain a hard word in a few simple words. Keep all dates, amounts, names
-  and numbers exactly as they are. Do not add or leave out any fact. Keep the
-  language of the text. Reply with the simple text only.
-
   Text:
   {{input}}
+
+  Write this text again in simple {{language}}. Use short sentences and
+  everyday words instead of official ones. Copy every date, time, amount,
+  number and name exactly. Keep who must do what. Do not add or leave out
+  anything. Reply in {{language}} only, with the simple text only.
+
+params:
+  language:
 
 split: paragraphs
 join: "\n\n"
