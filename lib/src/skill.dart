@@ -216,15 +216,21 @@ List<String> splitText(String text, SplitBy by, {int maxWords = 600}) {
         // Japanese sentences end without a following space, so 。！？ cut
         // on their own; the other endings still need whitespace after them.
         final sentences = paragraph.split(
-          RegExp(r'(?:(?<=[.!?।])\s+|(?<=[。！？])\s*)'),
+          RegExp(r'(?<=[.!?।])\s+|(?<=[。！？][。！？」』”’）]*)(?![。！？」』”’）])\s*'),
         );
         var first = true;
+        var previous = '';
         for (final sentence in sentences) {
           if (sentence.trim().isEmpty) continue;
+          // The separator depends on how the sentence before it ended:
+          // nothing after 。！？ (and any closing quotes), and the blank
+          // line as before after `.` `!` `?` and a space. A mixed text
+          // with a Chinese word in it keeps its sentence spacing.
           final separator = first
               ? '\n\n'
-              : (_hasSpaceless(sentence) ? '' : '\n\n');
+              : (_endsWithoutSpace(previous) ? '' : '\n\n');
           first = false;
+          previous = sentence.trim();
           if (_wordCount(sentence) <= maxWords) {
             parts.add((sentence.trim(), separator));
           } else if (!_hasSpaceless(sentence)) {
@@ -272,7 +278,8 @@ List<String> splitText(String text, SplitBy by, {int maxWords = 600}) {
 }
 
 /// Whether [rune] is from a script that is written without spaces between
-/// words: Chinese, Japanese, Korean, Thai, Lao, Khmer and Myanmar.
+/// words: Chinese, Japanese, Thai, Lao, Khmer and Myanmar. Korean is not
+/// one of them; it puts spaces between words.
 bool _isSpaceless(int rune) =>
     (rune >= 0x1000 && rune <= 0x109F) || // Myanmar
     (rune >= 0x0E00 && rune <= 0x0E7F) || // Thai
@@ -281,11 +288,14 @@ bool _isSpaceless(int rune) =>
     (rune >= 0x3040 && rune <= 0x30FF) || // Hiragana and katakana
     (rune >= 0x3400 && rune <= 0x4DBF) || // CJK extension A
     (rune >= 0x4E00 && rune <= 0x9FFF) || // CJK
-    (rune >= 0xAC00 && rune <= 0xD7A3) || // Hangul syllables
     (rune >= 0xF900 && rune <= 0xFAFF) || // CJK compatibility
     (rune >= 0x20000 && rune <= 0x2FA1F); // CJK extensions B and beyond
 
 bool _hasSpaceless(String s) => s.runes.any(_isSpaceless);
+
+/// Whether [s] ends with 。！？, possibly followed by more of them or by
+/// closing quotes and brackets, so the next sentence joins with nothing.
+bool _endsWithoutSpace(String s) => RegExp(r'[。！？][。！？」』”’）]*$').hasMatch(s);
 
 final _letterOrDigit = RegExp(r'[\p{L}\p{N}]', unicode: true);
 final _whitespace = RegExp(r'\s');

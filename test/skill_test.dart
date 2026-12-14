@@ -66,6 +66,30 @@ void main() {
       }
     });
 
+    test('Korean has spaces, so it splits as spaced text always has', () {
+      final text = '새들이 함께 날아갑니다. 서로 도와줍니다. ' * 20;
+      final pieces = splitText(text, SplitBy.words, maxWords: 30);
+      expect(pieces, hasLength(4));
+      expect(pieces.join('\n\n'), isNot(contains('날아갑니다.서로')));
+      final space = RegExp(r'\s+');
+      expect(pieces.join(' ').split(space), text.trim().split(space));
+    });
+
+    test('closing quotes and ？！ stay with their sentence', () {
+      const text = '老师说：“今天我们学习鸟类。”学生问：“它们为什么一起飞？！”老师笑了。';
+      final pieces = splitText(text, SplitBy.words, maxWords: 10);
+      expect(pieces, ['老师说：“今天我们学习鸟类。”', '学生问：“它们为什么一起飞？！”老师笑了。']);
+      expect(pieces.join(), text);
+    });
+
+    test('a mixed text keeps the space after a sentence', () {
+      final text =
+          'The birds fly together 鸟 today. They help each other 鸟 now. ' * 20;
+      final pieces = splitText(text, SplitBy.words, maxWords: 30);
+      expect(pieces.join('\n\n'), isNot(contains('today.They')));
+      expect(pieces.join('\n\n'), contains('today.\n\nThey'));
+    });
+
     test('ignores empty lines and Windows line ends', () {
       expect(splitText('a\r\n\r\nb\n', SplitBy.lines), ['a', 'b']);
       expect(splitText('a\r\n\r\nb', SplitBy.paragraphs), ['a', 'b']);
