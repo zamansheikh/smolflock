@@ -1030,6 +1030,14 @@ class _History extends StatelessWidget {
     if (sure ?? false) chat.delete(c);
   }
 
+  Future<void> _rename(BuildContext context, Conversation c) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => _RenameDialog(c),
+    );
+    if (name != null) chat.rename(c, name);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: chat,
@@ -1065,12 +1073,24 @@ class _History extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: IconButton(
-              tooltip: 'Delete',
-              iconSize: 18,
-              color: Brand.mist,
-              icon: const Icon(Icons.delete_outline_rounded),
-              onPressed: () => _delete(context, c),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'Rename',
+                  iconSize: 18,
+                  color: Brand.mist,
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _rename(context, c),
+                ),
+                IconButton(
+                  tooltip: 'Delete',
+                  iconSize: 18,
+                  color: Brand.mist,
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  onPressed: () => _delete(context, c),
+                ),
+              ],
             ),
             onTap: () {
               chat.open(c);
@@ -1079,5 +1099,50 @@ class _History extends StatelessWidget {
           ),
       ],
     ),
+  );
+}
+
+/// Asks for a new name for a chat. An empty name brings back the first
+/// question.
+class _RenameDialog extends StatefulWidget {
+  const _RenameDialog(this.chat);
+
+  final Conversation chat;
+
+  @override
+  State<_RenameDialog> createState() => _RenameDialogState();
+}
+
+class _RenameDialogState extends State<_RenameDialog> {
+  late final _name = TextEditingController(text: widget.chat.name ?? '');
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _save() => Navigator.of(context).pop(_name.text);
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Rename this chat'),
+    content: TextField(
+      controller: _name,
+      autofocus: true,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: const InputDecoration(
+        hintText: 'Name',
+        helperText: 'Leave empty to use the first question.',
+      ),
+      onSubmitted: (_) => _save(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Cancel'),
+      ),
+      TextButton(onPressed: _save, child: const Text('Save')),
+    ],
   );
 }

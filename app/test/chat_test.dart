@@ -116,6 +116,35 @@ void main() {
       expect([for (final w in chat.order) w.name], ['big']);
     });
 
+    test(
+      'can be renamed, and an empty name brings back the first question',
+      () async {
+        final chat = chatWith([LocalWorker(FakeEngine(reply: 'Dhaka.'))]);
+        await chat.send('Capital of Bangladesh?');
+        chat.rename(chat.current, '  Geography  ');
+        expect(chat.current.title, 'Geography');
+
+        // The name is still there after a restart.
+        final later = chatWith([]);
+        expect(later.history.single.title, 'Geography');
+        later.rename(later.history.single, ' ');
+        expect(later.history.single.title, 'Capital of Bangladesh?');
+        expect(chatWith([]).history.single.title, 'Capital of Bangladesh?');
+      },
+    );
+
+    test('saved before renaming still open', () {
+      final s = store()..folder.createSync();
+      File('${s.folder.path}/1.json').writeAsStringSync(
+        '{"updated": "2026-12-12", "turns": '
+        '[{"role": "user", "text": "Hello"},'
+        ' {"role": "assistant", "text": "Hi"}]}',
+      );
+      final chat = s.load().single;
+      expect(chat.title, 'Hello');
+      expect(chat.turns, hasLength(2));
+    });
+
     test('survive a damaged file', () {
       final s = store()..folder.createSync();
       File('${s.folder.path}/1.json').writeAsStringSync('{"turns": [1');

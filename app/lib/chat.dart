@@ -137,14 +137,24 @@ class ChatTurn {
 }
 
 class Conversation {
-  Conversation({required this.id, required this.updated, List<ChatTurn>? turns})
-    : turns = turns ?? [];
+  Conversation({
+    required this.id,
+    required this.updated,
+    this.name,
+    List<ChatTurn>? turns,
+  }) : turns = turns ?? [];
 
   final String id;
   DateTime updated;
   final List<ChatTurn> turns;
 
+  /// The name the user gave this chat, if any. Without one, the first
+  /// question is the name.
+  String? name;
+
   String get title {
+    final name = this.name?.trim();
+    if (name != null && name.isNotEmpty) return name;
     final first = turns
         .where((t) => t.role == ChatRole.user)
         .firstOrNull
@@ -170,14 +180,21 @@ class ChatStore {
     for (final file in folder.listSync().whereType<File>()) {
       if (p.extension(file.path) != '.json') continue;
       try {
-        if (jsonDecode(file.readAsStringSync()) case {
-          'updated': final String updated,
-          'turns': final List<Object?> turns,
-        }) {
+        if (jsonDecode(file.readAsStringSync())
+            case {
+                  'updated': final String updated,
+                  'turns': final List<Object?> turns,
+                } &&
+                final Map<String, Object?> map) {
           all.add(
             Conversation(
               id: p.basenameWithoutExtension(file.path),
               updated: DateTime.parse(updated),
+              // Chats saved before renaming have no name.
+              name: switch (map['name']) {
+                final String name when name.trim().isNotEmpty => name,
+                _ => null,
+              },
               turns: [for (final turn in turns) ChatTurn.fromJson(turn)],
             ),
           );
@@ -198,6 +215,7 @@ class ChatStore {
       ..writeAsStringSync(
         jsonEncode({
           'updated': chat.updated.toIso8601String(),
+          'name': ?chat.name,
           'turns': [for (final turn in chat.turns) turn.toJson()],
         }),
         flush: true,
@@ -310,6 +328,15 @@ class FlockChat extends ChangeNotifier {
     if (chat == _current) startNew();
     history.remove(chat);
     store.delete(chat.id);
+    notifyListeners();
+  }
+
+  /// Gives [chat] a new name. An empty name brings back the first question.
+  /// Renaming does not make the chat the latest one.
+  void rename(Conversation chat, String name) {
+    final trimmed = name.trim();
+    chat.name = trimmed.isEmpty ? null : trimmed;
+    store.save(chat);
     notifyListeners();
   }
 
