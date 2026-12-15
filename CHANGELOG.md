@@ -6,6 +6,7 @@
   amounts against the original text.
 - **Proofread** skill: correct spelling and grammar paragraph by paragraph, in the app and
   on the command line.
+- **Search in your chats**, by title or by any message.
 
 ## 0.4.1 (not released yet)
 

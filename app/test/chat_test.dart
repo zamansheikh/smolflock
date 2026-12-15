@@ -434,4 +434,21 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     model.dispose();
   });
+
+  test('a chat is found by its title or any message, ignoring case', () {
+    final chat = Conversation(
+      id: 'a',
+      updated: DateTime(2026),
+      name: 'Trip plans',
+      turns: [
+        ChatTurn(ChatRole.user, 'Capital of Bangladesh?'),
+        ChatTurn(ChatRole.assistant, 'Dhaka is the capital.'),
+      ],
+    );
+    expect(chat.matches('trip'), isTrue);
+    expect(chat.matches('DHAKA'), isTrue);
+    expect(chat.matches('  bangladesh '), isTrue);
+    expect(chat.matches(''), isTrue);
+    expect(chat.matches('Tokyo'), isFalse);
+  });
 }
