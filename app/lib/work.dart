@@ -11,6 +11,7 @@ Future<List<Skill>> loadSkills() async => [
   for (final name in [
     'summarize',
     'translate',
+    'proofread',
     'classify',
     'extract',
     'simplify',

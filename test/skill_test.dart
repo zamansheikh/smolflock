@@ -161,6 +161,26 @@ void main() {
     expect(job.problemsWith('great'), hasLength(1));
   });
 
+  test(
+    'the proofread skill corrects each paragraph and keeps correct text',
+    () {
+      final skill = SkillLibrary([Directory('skills')]).find('proofread');
+      final jobs = skill.jobsFor(
+        'Their going to teh park.\n\nThis sentence is already correct.',
+        source: 'x',
+      );
+      expect(jobs, hasLength(2));
+      expect(jobs[0].prompt, contains('Their going to teh park.'));
+      expect(jobs[0].prompt, contains('already correct'));
+      expect(jobs[0].prompt, contains('return it unchanged'));
+      expect(jobs[0].prompt, contains('corrected text only'));
+      expect(jobs[1].prompt, contains('This sentence is already correct.'));
+      expect(skill.joinWith, '\n\n');
+      expect(skill.system, contains('Keep British or American spelling'));
+      expect(skill.system, contains('the way dates are written'));
+    },
+  );
+
   test('the simplify skill works paragraph by paragraph', () {
     final skill = SkillLibrary([Directory('skills')]).find('simplify');
     final jobs = skill.jobsFor(
