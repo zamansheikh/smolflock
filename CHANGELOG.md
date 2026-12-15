@@ -4,6 +4,7 @@
 
 - **Simplify** skill: rewrite a hard text in simple words. Please check dates and
   amounts against the original text.
+- **Search in your chats**, by title or by any message.
 
 ## 0.4.1 (not released yet)
 

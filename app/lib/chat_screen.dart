@@ -1014,7 +1014,15 @@ class _History extends StatefulWidget {
 }
 
 class _HistoryState extends State<_History> {
-  String _query = '';
+  final _search = TextEditingController();
+
+  String get _query => _search.text;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   FlockChat get chat => widget.chat;
   VoidCallback? get onOpened => widget.onOpened;
@@ -1074,12 +1082,20 @@ class _HistoryState extends State<_History> {
             Padding(
               padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
               child: TextField(
-                decoration: const InputDecoration(
+                controller: _search,
+                decoration: InputDecoration(
                   hintText: 'Search chats',
-                  prefixIcon: Icon(Icons.search_rounded),
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Clear',
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () => setState(_search.clear),
+                        ),
                   isDense: true,
                 ),
-                onChanged: (text) => setState(() => _query = text),
+                onChanged: (_) => setState(() {}),
               ),
             ),
           if (chat.history.isEmpty)
