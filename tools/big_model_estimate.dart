@@ -32,6 +32,19 @@ void main(List<String> arguments) {
       defaultsTo: '1',
       help: 'Words per trip. About 2.1 measured with a guessing model.',
     )
+    ..addOption(
+      'link-mbps',
+      defaultsTo: '100',
+      help: 'Network speed between two devices, in megabits per second.',
+    )
+    ..addOption(
+      'kb-per-word',
+      defaultsTo: '0',
+      help:
+          'Data sent for each word, in kilobytes (about 196 when the end of '
+          'the model stays on the asking device, 1300 otherwise). 0 leaves '
+          'the sending time out.',
+    )
     ..addOption('words', defaultsTo: '300', help: 'Length of the answer.')
     ..addFlag('help', abbr: 'h', negatable: false);
   final options = parser.parse(arguments);
@@ -44,7 +57,10 @@ void main(List<String> arguments) {
   final links = (read('model-gb') / read('memory-gb')).ceil();
   final network = links * read('hop-ms') / 1000;
   final computing = read('active-gb') / read('read-gbps');
-  final trip = network + computing;
+  // Kilobytes × 8 bits ÷ (megabits per second × 1000) gives seconds.
+  final sending =
+      read('kb-per-word') * read('per-trip') * 8 / (read('link-mbps') * 1000);
+  final trip = network + computing + sending;
   // About 1.3 tokens per English word.
   final tokens = read('words') * 1.3;
   final seconds = tokens / read('per-trip') * trip;
@@ -55,8 +71,10 @@ void main(List<String> arguments) {
     ..writeln(
       'One trip: ${trip.toStringAsFixed(2)} s '
       '(network ${network.toStringAsFixed(2)} s, '
-      'computing ${computing.toStringAsFixed(2)} s)',
+      'computing ${computing.toStringAsFixed(2)} s, '
+      'sending ${sending.toStringAsFixed(2)} s)',
     )
+    ..writeln('First word after: ${trip.toStringAsFixed(2)} s')
     ..writeln(
       '${options.option('words')} words: ${_time(seconds)}, '
       '${(1 / perWord).toStringAsFixed(1)} words per second',
