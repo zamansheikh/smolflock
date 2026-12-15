@@ -1003,11 +1003,21 @@ class ChatDrawer extends StatelessWidget {
   }
 }
 
-class _History extends StatelessWidget {
+class _History extends StatefulWidget {
   const _History(this.chat, {this.onOpened});
 
   final FlockChat chat;
   final VoidCallback? onOpened;
+
+  @override
+  State<_History> createState() => _HistoryState();
+}
+
+class _HistoryState extends State<_History> {
+  String _query = '';
+
+  FlockChat get chat => widget.chat;
+  VoidCallback? get onOpened => widget.onOpened;
 
   Future<void> _delete(BuildContext context, Conversation c) async {
     final sure = await showDialog<bool>(
@@ -1041,64 +1051,94 @@ class _History extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: chat,
-    builder: (context, _) => ListView(
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 20),
-      children: [
-        ListTile(
-          leading: const Icon(Icons.add_rounded, color: Brand.sun),
-          title: const Text('New chat'),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          onTap: () {
-            chat.startNew();
-            onOpened?.call();
-          },
-        ),
-        if (chat.history.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              'Your chats are kept here, on this device only.',
-              style: TextStyle(color: Brand.mist),
-            ),
-          ),
+    builder: (context, _) {
+      final shown = [
         for (final c in chat.history)
+          if (c.matches(_query)) c,
+      ];
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 20),
+        children: [
           ListTile(
-            contentPadding: const EdgeInsets.only(left: 16, right: 4),
-            selected: c == chat.current,
-            selectedTileColor: Brand.card,
-            selectedColor: Brand.cream,
+            leading: const Icon(Icons.add_rounded, color: Brand.sun),
+            title: const Text('New chat'),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
-            title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: 'Rename',
-                  iconSize: 18,
-                  color: Brand.mist,
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => _rename(context, c),
-                ),
-                IconButton(
-                  tooltip: 'Delete',
-                  iconSize: 18,
-                  color: Brand.mist,
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: () => _delete(context, c),
-                ),
-              ],
-            ),
             onTap: () {
-              chat.open(c);
+              chat.startNew();
               onOpened?.call();
             },
           ),
-      ],
-    ),
+          if (chat.history.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
+              child: TextField(
+                decoration: const InputDecoration(
+                  hintText: 'Search chats',
+                  prefixIcon: Icon(Icons.search_rounded),
+                  isDense: true,
+                ),
+                onChanged: (text) => setState(() => _query = text),
+              ),
+            ),
+          if (chat.history.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'Your chats are kept here, on this device only.',
+                style: TextStyle(color: Brand.mist),
+              ),
+            ),
+          if (chat.history.isNotEmpty && shown.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'No chat matches your search.',
+                style: TextStyle(color: Brand.mist),
+              ),
+            ),
+          for (final c in shown)
+            ListTile(
+              contentPadding: const EdgeInsets.only(left: 16, right: 4),
+              selected: c == chat.current,
+              selectedTileColor: Brand.card,
+              selectedColor: Brand.cream,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              title: Text(
+                c.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'Rename',
+                    iconSize: 18,
+                    color: Brand.mist,
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => _rename(context, c),
+                  ),
+                  IconButton(
+                    tooltip: 'Delete',
+                    iconSize: 18,
+                    color: Brand.mist,
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    onPressed: () => _delete(context, c),
+                  ),
+                ],
+              ),
+              onTap: () {
+                chat.open(c);
+                onOpened?.call();
+              },
+            ),
+        ],
+      );
+    },
   );
 }
 

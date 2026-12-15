@@ -163,6 +163,15 @@ class Conversation {
         .replaceAll(RegExp(r'\s+'), ' ');
     return first == null || first.isEmpty ? 'New chat' : first;
   }
+
+  /// Whether [query] is in the title or in any message, ignoring case.
+  /// An empty query matches every chat.
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return title.toLowerCase().contains(q) ||
+        turns.any((t) => t.text.toLowerCase().contains(q));
+  }
 }
 
 /// Keeps conversations on this device, one file each, and nowhere else.
