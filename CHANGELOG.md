@@ -1,9 +1,14 @@
 # Changelog
 
-## 0.4.1 (not released yet)
+## 0.4.2 (not released yet)
 
+- **Simplify** skill: rewrite a hard text in simple words. Please check dates and
+  amounts against the original text.
 - **Proofread** skill: correct spelling and grammar paragraph by paragraph, in the app and
   on the command line.
+
+## 0.4.1 (not released yet)
+
 - **Report a harmful answer** with the flag below it. Only that answer is sent, and your
   question if you want.
 - The AI refuses hateful, sexual and violent texts more reliably.

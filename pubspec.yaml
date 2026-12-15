@@ -35,5 +35,6 @@ flutter:
     - skills/classify/
     - skills/extract/
     - skills/proofread/
+    - skills/simplify/
     - skills/summarize/
     - skills/translate/

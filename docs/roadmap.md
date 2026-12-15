@@ -22,8 +22,14 @@ Each step has to prove something before the next one starts.
 9. **Tools** (started): the model looks things up in Wikipedia when it needs to. Next are
    exact helpers such as a calculator and the weather, so it never has to guess.
 10. **iPhone app**: lending while the app is open.
+11. **Big models on many small devices** ([research](https://github.com/zamansheikh/smolflock/issues/24)):
+    a model that fits on none of the devices, such as a 200 GB model on hundreds of
+    phones, with answers in seconds. Done the simple way, a 300-word answer would take an
+    hour, so we hunt for ways around that: shorter chains, more copies, models that use
+    only part of themselves for each word, and a small model that guesses ahead. First
+    step: two to four computers at home, measured.
 
 ## Not planned
 
-Cryptocurrency or tokens, sending private work to strangers, training models, and
-splitting one model across phones. The reasons are in [architecture.md](architecture.md).
+Cryptocurrency or tokens, sending private work to strangers, and training models. The
+reasons are in [architecture.md](architecture.md).

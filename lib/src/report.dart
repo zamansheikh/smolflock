@@ -215,10 +215,15 @@ class ReportServer {
       return HttpStatus.tooManyRequests;
     }
     final bytes = BytesBuilder(copy: false);
+    var length = 0;
     await for (final part in request) {
-      bytes.add(part);
-      if (bytes.length > _maxBytes) return HttpStatus.requestEntityTooLarge;
+      length += part.length;
+      if (length <= _maxBytes) bytes.add(part);
+      // What is too much is read but not kept: if we hung up while somebody is
+      // still sending, they might never hear why. Unless they do not stop.
+      if (length > 8 * _maxBytes) break;
     }
+    if (length > _maxBytes) return HttpStatus.requestEntityTooLarge;
     final report = AnswerReport.fromJson(
       jsonDecode(utf8.decode(bytes.takeBytes())),
     );

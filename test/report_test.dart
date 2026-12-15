@@ -67,7 +67,10 @@ void main() {
     expect(await post('[]'), 400);
     expect(await post('{"reason": "spam", "answer": "x"}'), 400);
     expect(await post('{}', path: '/other'), 404);
-    expect(await post('"${'x' * 300000}"'), 413);
+    // Long enough that it is still being sent when the server has had enough.
+    for (var i = 0; i < 5; i++) {
+      expect(await post('"${'x' * 900000}"'), 413);
+    }
     expect(kept(), isEmpty);
   });
 

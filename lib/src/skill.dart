@@ -203,37 +203,179 @@ List<String> splitText(String text, SplitBy by, {int maxWords = 600}) {
       return paragraphs;
     case SplitBy.words:
       final space = RegExp(r'\s+');
-      int words(String s) => s.split(space).length;
-      final parts = <String>[];
+      // Each part carries the separator to put before it when it is merged
+      // into a piece with the part before it. Paragraphs keep their blank
+      // line; spaceless sentences join with nothing, as they were written.
+      final parts = <(String, String)>[];
       for (final paragraph in paragraphs) {
-        if (words(paragraph) <= maxWords) {
-          parts.add(paragraph);
+        if (_wordCount(paragraph) <= maxWords) {
+          parts.add((paragraph, '\n\n'));
           continue;
         }
-        // Sentences, and as a last resort plain runs of words.
-        for (final sentence in paragraph.split(RegExp(r'(?<=[.!?।。])\s+'))) {
-          final list = sentence.split(space);
-          for (var i = 0; i < list.length; i += maxWords) {
-            parts.add(list.skip(i).take(maxWords).join(' '));
+        // Sentences, and as a last resort plain runs of words. Chinese and
+        // Japanese sentences end without a following space, so 。！？ cut
+        // on their own; the other endings still need whitespace after them.
+        final sentences = paragraph.split(
+          RegExp(r'(?<=[.!?।])\s+|(?<=[。！？][。！？」』”’）]*)(?![。！？」』”’）])\s*'),
+        );
+        var first = true;
+        var previous = '';
+        for (final sentence in sentences) {
+          if (sentence.trim().isEmpty) continue;
+          // The separator depends on how the sentence before it ended:
+          // nothing after 。！？ (and any closing quotes), and the blank
+          // line as before after `.` `!` `?` and a space. A mixed text
+          // with a Chinese word in it keeps its sentence spacing.
+          final separator = first
+              ? '\n\n'
+              : (_endsWithoutSpace(previous) ? '' : '\n\n');
+          first = false;
+          previous = sentence.trim();
+          if (_wordCount(sentence) <= maxWords) {
+            parts.add((sentence.trim(), separator));
+          } else if (!_hasSpaceless(sentence)) {
+            final list = sentence.split(space);
+            for (var i = 0; i < list.length; i += maxWords) {
+              parts.add((
+                list.skip(i).take(maxWords).join(' '),
+                i == 0 ? separator : '\n\n',
+              ));
+            }
+          } else {
+            final chunks = _cutLong(sentence.trim(), maxWords);
+            // Thai and its neighbours put spaces between phrases, so a
+            // cut there keeps its space; CJK cuts join with nothing.
+            final chunkSeparator =
+                sentence.runes.any((r) => r >= 0x1000 && r <= 0x17FF)
+                ? ' '
+                : '';
+            for (final (i, chunk) in chunks.indexed) {
+              parts.add((chunk, i == 0 ? separator : chunkSeparator));
+            }
           }
         }
       }
+      String joinParts(List<(String, String)> group) => [
+        for (final (i, (part, separator)) in group.indexed)
+          i == 0 ? part : '$separator$part',
+      ].join();
       final pieces = <String>[];
-      var current = <String>[];
+      var current = <(String, String)>[];
       var size = 0;
       for (final part in parts) {
-        final n = words(part);
+        final n = _wordCount(part.$1);
         if (size + n > maxWords && current.isNotEmpty) {
-          pieces.add(current.join('\n\n'));
+          pieces.add(joinParts(current));
           current = [];
           size = 0;
         }
         current.add(part);
         size += n;
       }
-      if (current.isNotEmpty) pieces.add(current.join('\n\n'));
+      if (current.isNotEmpty) pieces.add(joinParts(current));
       return pieces;
   }
+}
+
+/// Whether [rune] is from a script that is written without spaces between
+/// words: Chinese, Japanese, Thai, Lao, Khmer and Myanmar. Korean is not
+/// one of them; it puts spaces between words.
+bool _isSpaceless(int rune) =>
+    (rune >= 0x1000 && rune <= 0x109F) || // Myanmar
+    (rune >= 0x0E00 && rune <= 0x0E7F) || // Thai
+    (rune >= 0x0E80 && rune <= 0x0EFF) || // Lao
+    (rune >= 0x1780 && rune <= 0x17FF) || // Khmer
+    (rune >= 0x3040 && rune <= 0x30FF) || // Hiragana and katakana
+    (rune >= 0x3400 && rune <= 0x4DBF) || // CJK extension A
+    (rune >= 0x4E00 && rune <= 0x9FFF) || // CJK
+    (rune >= 0xF900 && rune <= 0xFAFF) || // CJK compatibility
+    (rune >= 0x20000 && rune <= 0x2FA1F); // CJK extensions B and beyond
+
+bool _hasSpaceless(String s) => s.runes.any(_isSpaceless);
+
+/// Whether [s] ends with 。！？, possibly followed by more of them or by
+/// closing quotes and brackets, so the next sentence joins with nothing.
+bool _endsWithoutSpace(String s) => RegExp(r'[。！？][。！？」』”’）]*$').hasMatch(s);
+
+final _letterOrDigit = RegExp(r'[\p{L}\p{N}]', unicode: true);
+final _whitespace = RegExp(r'\s');
+
+/// The size of [s] in half-words: a word set off by spaces counts as two,
+/// and so do two characters of a script without spaces. Half-words keep
+/// the counting exact without fractions.
+int _halfWords(String s) {
+  var units = 0;
+  var inWord = false;
+  for (final rune in s.runes) {
+    final char = String.fromCharCode(rune);
+    if (_whitespace.hasMatch(char)) {
+      inWord = false;
+    } else if (_isSpaceless(rune)) {
+      units++;
+      inWord = false;
+    } else if (_letterOrDigit.hasMatch(char) && !inWord) {
+      units += 2;
+      inWord = true;
+    }
+  }
+  return units;
+}
+
+/// How many words [s] holds. Text with spaces counts exactly as it always
+/// has; characters of a script without spaces count two to a word, so a
+/// long Chinese, Japanese or Thai text is no longer "one word".
+int _wordCount(String s) {
+  if (!_hasSpaceless(s)) return s.split(RegExp(r'\s+')).length;
+  return (_halfWords(s) + 1) ~/ 2;
+}
+
+/// Cuts one over-long [sentence] that contains spaceless script into pieces
+/// of at most [maxWords] words, preferring to cut at a space (Thai puts
+/// spaces between phrases) and otherwise between characters. Nothing is
+/// dropped apart from spaces at the cuts.
+List<String> _cutLong(String sentence, int maxWords) {
+  final limit = maxWords * 2;
+  final pieces = <String>[];
+  var rest = sentence;
+  while (_halfWords(rest) > limit) {
+    final runes = rest.runes.toList();
+    var units = 0;
+    var inWord = false;
+    var cut = runes.length;
+    var lastSpace = -1;
+    for (var i = 0; i < runes.length; i++) {
+      final rune = runes[i];
+      final char = String.fromCharCode(rune);
+      if (_whitespace.hasMatch(char)) {
+        if (units > 0) lastSpace = i;
+        inWord = false;
+        continue;
+      }
+      final add = _isSpaceless(rune)
+          ? 1
+          : (_letterOrDigit.hasMatch(char) && !inWord ? 2 : 0);
+      if (units + add > limit) {
+        cut = i;
+        break;
+      }
+      units += add;
+      inWord = !_isSpaceless(rune) && (_letterOrDigit.hasMatch(char) || inWord);
+    }
+    // Prefer the last space before the limit, unless it is so early that
+    // the piece would be mostly empty.
+    if (lastSpace > 0 &&
+        lastSpace < cut &&
+        _halfWords(String.fromCharCodes(runes.take(lastSpace))) * 2 >= limit) {
+      cut = lastSpace;
+    }
+    if (cut == 0) cut = 1; // maxWords below 1: still make progress.
+    final piece = String.fromCharCodes(runes.take(cut)).trim();
+    if (piece.isNotEmpty) pieces.add(piece);
+    rest = String.fromCharCodes(runes.skip(cut)).trimLeft();
+    if (rest.isEmpty) break;
+  }
+  if (rest.isNotEmpty) pieces.add(rest);
+  return pieces;
 }
 
 /// One rule for an answer, such as `max_words: 60`.
@@ -271,7 +413,7 @@ class _Check {
   ];
 
   String? problem(String answer) {
-    int words() => answer.split(RegExp(r'\s+')).length;
+    int words() => _wordCount(answer);
     switch (kind) {
       case 'max_words':
         final n = words();

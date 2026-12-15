@@ -54,12 +54,13 @@ expert gets the job and the results so far. Only a translator sees nothing but t
 and changes questions. We do not trust it with what we can know: the exact words of the
 user in quotes, the question for the calculator, and which steps make no sense.
 
-**We do not split one model across devices.** Each generated token would have to
+**We do not split one model across devices yet.** Each generated token would have to
 visit every device in turn, so four hops of 100 ms would cap the speed at 2.5
 tokens per second before any computing. [prima.cpp](https://arxiv.org/abs/2504.08791),
 which does split models over Wi-Fi, also runs small models on the single best
 device. It may still make sense between two or three computers at home, for a model that
-fits on none of them.
+fits on none of them. Making it fast on many small devices is a
+[research mission](https://github.com/zamansheikh/smolflock/issues/24).
 
 **Trusted devices only.** A worker reads the jobs it runs. Working with strangers
 would need protection against reading, cheating and fake identities, and none of
