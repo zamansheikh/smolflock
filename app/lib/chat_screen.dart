@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -12,6 +13,7 @@ import 'link.dart';
 import 'model_setup.dart';
 import 'report_sheet.dart';
 import 'widgets.dart';
+import 'work_panel.dart';
 
 /// A conversation with the flock.
 class ChatScreen extends StatefulWidget {
@@ -1056,6 +1058,27 @@ class _HistoryState extends State<_History> {
     if (name != null) chat.rename(c, name);
   }
 
+  Future<void> _save(BuildContext context, Conversation c) async {
+    try {
+      if (!await saveTextFile(
+        c.asMarkdown(),
+        suggestedName: 'smolflock-chat.md',
+        extensions: const ['md', 'txt'],
+      )) {
+        return;
+      }
+    } on FileSystemException catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not save: ${e.message}')));
+      return;
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Saved')));
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: chat,
@@ -1131,6 +1154,15 @@ class _HistoryState extends State<_History> {
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // Only a computer can save to a file, as in Work.
+                  if (canSaveToFile)
+                    IconButton(
+                      tooltip: 'Save to a file',
+                      iconSize: 18,
+                      color: Brand.mist,
+                      icon: const Icon(Icons.save_alt_rounded),
+                      onPressed: () => _save(context, c),
+                    ),
                   IconButton(
                     tooltip: 'Rename',
                     iconSize: 18,

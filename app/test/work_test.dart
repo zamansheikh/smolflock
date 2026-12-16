@@ -80,7 +80,7 @@ void main() {
     () async {
       final target = File('${folder.path}/results.txt');
       expect(
-        await saveWorkResults(
+        await saveTextFile(
           '# a.txt\n\none\n\n# b.txt\n\ntwo',
           chooseLocation: () async => FileSaveLocation(target.path),
         ),
@@ -90,7 +90,7 @@ void main() {
 
       final cancelled = File('${folder.path}/cancelled.txt');
       expect(
-        await saveWorkResults('one', chooseLocation: () async => null),
+        await saveTextFile('one', chooseLocation: () async => null),
         isFalse,
       );
       expect(cancelled.existsSync(), isFalse);

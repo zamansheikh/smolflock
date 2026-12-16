@@ -10,24 +10,27 @@ import 'package:smolflock/smolflock.dart';
 import 'flock_bird.dart';
 import 'work.dart';
 
-/// Whether this device can save the results of Work to a file. Only a
-/// computer can: `file_selector` has no save dialog on Android.
-bool get canSaveWorkResults =>
+/// Whether this device can save text to a file, such as the results of
+/// Work or a chat. Only a computer can: `file_selector` has no save
+/// dialog on Android.
+bool get canSaveToFile =>
     Platform.isLinux || Platform.isMacOS || Platform.isWindows;
 
-/// Asks where to save [text] and writes it there as a text file. Returns
-/// false, and writes nothing, if the dialog is cancelled.
-Future<bool> saveWorkResults(
+/// Asks where to save [text] and writes it there. Returns false, and
+/// writes nothing, if the dialog is cancelled.
+Future<bool> saveTextFile(
   String text, {
+  String suggestedName = 'smolflock-results.txt',
+  List<String> extensions = const ['txt'],
   Future<FileSaveLocation?> Function()? chooseLocation,
 }) async {
   final location =
       await (chooseLocation ??
           () => getSaveLocation(
-            acceptedTypeGroups: const [
-              XTypeGroup(label: 'Text', extensions: ['txt']),
+            acceptedTypeGroups: [
+              XTypeGroup(label: 'Text', extensions: extensions),
             ],
-            suggestedName: 'smolflock-results.txt',
+            suggestedName: suggestedName,
           ))();
   if (location == null) return false;
   await File(location.path).writeAsString(text);
@@ -398,11 +401,11 @@ class _Results extends StatelessWidget {
           Expanded(
             child: Text(_summary, style: const TextStyle(color: Brand.mist)),
           ),
-          if (canSaveWorkResults)
+          if (canSaveToFile)
             TextButton.icon(
               onPressed: () async {
                 try {
-                  if (!await saveWorkResults(_all)) return;
+                  if (!await saveTextFile(_all)) return;
                 } on FileSystemException catch (e) {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(

@@ -451,4 +451,36 @@ void main() {
     expect(chat.matches(''), isTrue);
     expect(chat.matches('Tokyo'), isFalse);
   });
+
+  test(
+    'a chat saved to a file keeps the title, who wrote what, and sources',
+    () {
+      final chat = Conversation(
+        id: 'a',
+        updated: DateTime(2026),
+        name: 'Trip plans',
+        turns: [
+          ChatTurn(ChatRole.user, 'Capital of Bangladesh?'),
+          ChatTurn(
+            ChatRole.assistant,
+            'Dhaka is the capital.',
+            sources: [
+              (title: 'Dhaka', url: 'https://en.wikipedia.org/wiki/Dhaka'),
+            ],
+          ),
+          ChatTurn(ChatRole.user, 'And its population?'),
+          ChatTurn(ChatRole.assistant, '', problem: 'Stopped.'),
+        ],
+      );
+      expect(
+        chat.asMarkdown(),
+        '# Trip plans\n'
+        '\n**You**\n\nCapital of Bangladesh?\n'
+        '\n**SmolFlock**\n\nDhaka is the capital.\n'
+        '\nSources:\n- [Dhaka](https://en.wikipedia.org/wiki/Dhaka)\n'
+        '\n**You**\n\nAnd its population?\n'
+        '\n**SmolFlock**\n\n_Stopped._\n',
+      );
+    },
+  );
 }

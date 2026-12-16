@@ -164,6 +164,30 @@ class Conversation {
     return first == null || first.isEmpty ? 'New chat' : first;
   }
 
+  /// The whole chat as Markdown, to save to a file or send to somebody:
+  /// the title, then every message with who wrote it. Sources an answer
+  /// used are listed under it.
+  String asMarkdown() {
+    final out = StringBuffer('# ${title.replaceAll(RegExp(r'\s+'), ' ')}\n');
+    for (final turn in turns) {
+      if (turn.role == ChatRole.system) continue;
+      out.write(
+        '\n**${turn.role == ChatRole.user ? 'You' : 'SmolFlock'}**\n\n',
+      );
+      if (turn.text.trim().isNotEmpty) out.write('${turn.text.trim()}\n');
+      if (turn.problem case final problem? when turn.text.trim().isEmpty) {
+        out.write('_${problem}_\n');
+      }
+      if (turn.sources.isNotEmpty) {
+        out.write('\nSources:\n');
+        for (final source in turn.sources) {
+          out.write('- [${source.title}](${source.url})\n');
+        }
+      }
+    }
+    return out.toString();
+  }
+
   /// Whether [query] is in the title or in any message, ignoring case.
   /// An empty query matches every chat.
   bool matches(String query) {
