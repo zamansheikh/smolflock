@@ -57,9 +57,14 @@ void main(List<String> arguments) {
   final links = (read('model-gb') / read('memory-gb')).ceil();
   final network = links * read('hop-ms') / 1000;
   final computing = read('active-gb') / read('read-gbps');
-  // Kilobytes × 8 bits ÷ (megabits per second × 1000) gives seconds.
+  // Every link of the chain sends the data once. Kilobytes × 8 bits ÷
+  // (megabits per second × 1000) gives seconds.
   final sending =
-      read('kb-per-word') * read('per-trip') * 8 / (read('link-mbps') * 1000);
+      links *
+      read('kb-per-word') *
+      read('per-trip') *
+      8 /
+      (read('link-mbps') * 1000);
   final trip = network + computing + sending;
   // About 1.3 tokens per English word.
   final tokens = read('words') * 1.3;
