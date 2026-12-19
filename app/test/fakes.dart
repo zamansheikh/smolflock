@@ -14,7 +14,10 @@ class FakePhone implements Phone {
   bool awake = false;
   String? notification;
 
-  void set({bool charging = true, double celsius = 30}) => _status.add(
+  @override
+  bool worksInBackground = true;
+
+  void set({bool charging = true, double? celsius = 30}) => _status.add(
     PhoneStatus(battery: 80, charging: charging, celsius: celsius),
   );
   void tapStop() => _status.add(null);

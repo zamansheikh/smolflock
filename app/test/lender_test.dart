@@ -62,6 +62,45 @@ void main() {
     expect(Settings.load(folder).jobsDone, 5);
   });
 
+  test('an iPhone stops while the app is closed, and then goes on', () async {
+    phone.worksInBackground = false;
+    var loaded = 0;
+    Future<FakeEngine> load() async {
+      loaded++;
+      return engine;
+    }
+
+    // Nobody lent it yet, so coming back must not lend it.
+    lender.pause();
+    await lender.resume();
+    expect(lender.state, LendingState.off);
+
+    await lender.start(key, load);
+    lender.pause();
+    expect(lender.state, LendingState.off);
+    await lender.resume();
+    expect(lender.state, LendingState.ready);
+    expect(phone.awake, isTrue);
+    expect(loaded, 2);
+    expect((await send(1)).count(Outcome.passed), 1);
+
+    // Who takes it back wants to keep it.
+    await lender.stop();
+    lender.pause();
+    await lender.resume();
+    expect(lender.state, LendingState.off);
+    expect(phone.awake, isFalse);
+  });
+
+  test('other devices go on while the app is closed', () async {
+    await lender.start(key, () async => engine);
+    lender.pause();
+    expect(lender.state, LendingState.ready);
+    await lender.resume();
+    expect(lender.state, LendingState.ready);
+    expect(engine.disposed, isFalse);
+  });
+
   test('says what its model is good at', () async {
     await lender.start(
       key,

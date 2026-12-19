@@ -274,7 +274,7 @@ SmolFlock is young and moving quickly.
 | First [measurements on real devices](docs/benchmarks.md) | ✅ Published |
 | Measurements with several phones | ⏳ Next |
 | Android app on [Google Play](https://play.google.com/store/apps/details?id=com.silifton.smolflock) | ⏳ Early access, in review at Google |
-| iPhone app | ⏳ Planned |
+| iPhone app | 🧪 Works on the simulator, needs testers with a real iPhone. For now you [build it yourself](app/README.md#iphone) |
 
 ## Where this is going
 

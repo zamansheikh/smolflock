@@ -230,7 +230,7 @@ SmolFlock masih tergolong baru dan berkembang dengan cepat.
 | [Pengukuran](../../docs/benchmarks.md) pertama di perangkat nyata | ✅ Dipublikasikan |
 | Pengukuran menggunakan beberapa ponsel sekaligus | ⏳ Berikutnya |
 | Aplikasi Android di [Google Play](https://play.google.com/store/apps/details?id=com.silifton.smolflock) | ⏳ Akses awal, sedang ditinjau Google |
-| Aplikasi iPhone | ⏳ Direncanakan |
+| Aplikasi iPhone | 🧪 Berjalan di simulator, perlu penguji dengan iPhone asli. Untuk saat ini [bangun sendiri](../../app/README.md#iphone) |
 
 ## Arah pengembangan ke depan
 

@@ -47,6 +47,12 @@ class Lender extends ChangeNotifier {
   int _running = 0;
   bool _starting = false;
 
+  /// Does the last start again.
+  Future<void> Function()? _startAgain;
+
+  /// Completes when [pause] is done.
+  Future<void>? _pausing;
+
   /// Goes up with each start and stop, so that a slow start which was
   /// cancelled in the meantime can tell.
   int _turn = 0;
@@ -86,6 +92,7 @@ class Lender extends ChangeNotifier {
     List<Expert> experts = const [],
   }) async {
     if (isOn) return;
+    _startAgain = () => start(key, loadEngine, experts: experts);
     final turn = ++_turn;
     problem = null;
     jobsNow = 0;
@@ -148,6 +155,21 @@ class Lender extends ChangeNotifier {
     await server?.stop();
     await engine?.dispose();
     await phone.letSleep();
+  }
+
+  /// Stops while the app is not on screen, if the system would pause it anyway.
+  /// The other devices then learn at once that this one is gone.
+  void pause() {
+    if (isOn && !phone.worksInBackground) _pausing = stop();
+  }
+
+  /// Lends the phone again after a [pause].
+  Future<void> resume() async {
+    final pausing = _pausing;
+    if (pausing == null) return;
+    _pausing = null;
+    await pausing;
+    await _startAgain?.call();
   }
 
   /// Applies the rules again after a change in status or settings.

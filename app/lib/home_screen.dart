@@ -74,8 +74,16 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     unawaited(_link.open());
     _lifecycle = AppLifecycleListener(
-      onHide: () => unawaited(_link.hearOthers(on: false)),
-      onShow: () => unawaited(_link.hearOthers(on: true)),
+      onHide: () {
+        unawaited(_link.hearOthers(on: false));
+        // An app may not use the graphics chip once it is out of sight.
+        if (!widget.lender.phone.worksInBackground) _chat.stop();
+        widget.lender.pause();
+      },
+      onShow: () {
+        unawaited(_link.hearOthers(on: true));
+        unawaited(widget.lender.resume());
+      },
     );
   }
 

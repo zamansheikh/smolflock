@@ -130,6 +130,8 @@ class _WorkPanelState extends State<WorkPanel> {
           label: 'Text',
           extensions: ['txt', 'md', 'csv', 'json', 'log'],
           mimeTypes: ['text/*', 'application/json'],
+          // An iPhone knows only these.
+          uniformTypeIdentifiers: ['public.text', 'public.json'],
         ),
       ],
     );

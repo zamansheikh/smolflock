@@ -17,8 +17,10 @@ const appVersion = String.fromEnvironment(
 );
 
 /// Whether this copy comes from an app store, which then keeps it up to date.
-/// Google forbids apps from its store to update themselves.
-const isFromStore = bool.fromEnvironment('SMOLFLOCK_STORE');
+/// Google forbids apps from its store to update themselves, and an iPhone app
+/// never can.
+final isFromStore =
+    const bool.fromEnvironment('SMOLFLOCK_STORE') || Platform.isIOS;
 
 /// Looks for new versions and installs them.
 class Updates extends ChangeNotifier {

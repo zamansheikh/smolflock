@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smolflock/smolflock.dart';
@@ -19,6 +20,7 @@ void main() {
   late Directory folder;
   late Settings settings;
   late FakePhone phone;
+  late Lender lender;
   late FlockKey key;
 
   Future<void> open(WidgetTester tester, {required bool joined}) async {
@@ -39,7 +41,11 @@ void main() {
     await tester.pumpWidget(
       SmolFlockApp(
         settings: settings,
-        lender: Lender(phone: phone, settings: settings, announce: false),
+        lender: lender = Lender(
+          phone: phone,
+          settings: settings,
+          announce: false,
+        ),
         model: LocalModel(
           settings: settings,
           store: ModelStore(folder, models: testModels),
@@ -109,6 +115,64 @@ void main() {
     );
     expect(find.text('80%'), findsOneWidget);
   });
+
+  testWidgets('an iPhone says that the app must stay open', (tester) async {
+    await open(tester, joined: true);
+    phone
+      ..worksInBackground = false
+      ..set(celsius: null);
+    await tester.tap(find.text('Devices'));
+    await tester.pumpAndSettle();
+    final hint = find.textContaining('Keep SmolFlock open');
+    expect(hint, findsNothing);
+
+    await tester.runAsync(() async {
+      await lender.start(key, () async => FakeEngine());
+    });
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Ready to help'), findsOneWidget);
+    expect(hint, findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('jobs so far'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(DevicesScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('temperature'), findsNothing);
+    await tester.runAsync(lender.stop);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets(
+    'only an iPhone closes the keyboard with a tap next to the text',
+    (tester) async {
+      await open(tester, joined: true);
+      await tester.tap(find.text('Work'));
+      await tester.pumpAndSettle();
+      final field = find.widgetWithText(TextField, 'Text');
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      await tester.tap(field);
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      // The title of the page, where nothing else reacts to a tap.
+      await tester.tapAt(tester.getCenter(find.text('Work').first));
+      await tester.pump();
+      expect(
+        tester.testTextInput.isVisible,
+        defaultTargetPlatform != TargetPlatform.iOS,
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
 
   testWidgets('About tells the version, and where to find more', (
     tester,

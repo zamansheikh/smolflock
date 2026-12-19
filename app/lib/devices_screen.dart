@@ -72,6 +72,15 @@ class DevicesScreen extends StatelessWidget {
             textAlign: TextAlign.center,
             style: text.bodyLarge?.copyWith(color: Brand.mist),
           ),
+          if (_lender.isOn && !_lender.phone.worksInBackground) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Keep SmolFlock open. An iPhone pauses apps that are not on '
+              'screen.',
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(color: Brand.mist),
+            ),
+          ],
           if (problem != null) ...[const SizedBox(height: 16), Notice(problem)],
           const SizedBox(height: 24),
           if (_lender.isOn)
@@ -132,7 +141,8 @@ class DevicesScreen extends StatelessWidget {
                       '${status.battery}%',
                       status.charging ? 'charging' : 'battery',
                     ),
-                    _Fact('${status.celsius.round()}°C', 'temperature'),
+                    if (status.celsius case final celsius?)
+                      _Fact('${celsius.round()}°C', 'temperature'),
                     _Fact('${_lender.settings.jobsDone}', 'jobs so far'),
                   ],
                 ),

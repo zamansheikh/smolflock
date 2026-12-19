@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -35,7 +36,11 @@ Future<void> main() async {
       settings: settings,
       initialKey: key,
       lender: Lender(
-        phone: Platform.isAndroid ? AndroidPhone() : Computer(),
+        phone: Platform.isAndroid
+            ? AndroidPhone()
+            : Platform.isIOS
+            ? IPhone()
+            : Computer(),
         settings: settings,
       ),
       model: LocalModel(
@@ -94,12 +99,16 @@ class _SmolFlockAppState extends State<SmolFlockApp> {
     title: 'SmolFlock',
     debugShowCheckedModeBanner: false,
     theme: _theme(),
+    scrollBehavior: const _Scrolling(),
     builder: (context, child) => AnnotatedRegion(
       value: SystemUiOverlayStyle.light.copyWith(
         systemNavigationBarColor: Colors.transparent,
         statusBarColor: Colors.transparent,
       ),
-      child: DecoratedBox(decoration: Brand.background, child: child),
+      child: DecoratedBox(
+        decoration: Brand.background,
+        child: _ClosesKeyboard(child: child!),
+      ),
     ),
     home: switch (_key) {
       null => WelcomeScreen(phone: widget.lender.phone, onJoin: _join),
@@ -115,6 +124,36 @@ class _SmolFlockAppState extends State<SmolFlockApp> {
       ),
     },
   );
+}
+
+/// An iPhone has no Back button to close the keyboard. There, a tap next to the
+/// text field does it, and so does scrolling.
+class _ClosesKeyboard extends StatelessWidget {
+  const _ClosesKeyboard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      defaultTargetPlatform != TargetPlatform.iOS
+      ? child
+      : GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          excludeFromSemantics: true,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: child,
+        );
+}
+
+class _Scrolling extends MaterialScrollBehavior {
+  const _Scrolling();
+
+  @override
+  ScrollViewKeyboardDismissBehavior getKeyboardDismissBehavior(
+    BuildContext context,
+  ) => defaultTargetPlatform == TargetPlatform.iOS
+      ? ScrollViewKeyboardDismissBehavior.onDrag
+      : super.getKeyboardDismissBehavior(context);
 }
 
 ThemeData _theme() {
