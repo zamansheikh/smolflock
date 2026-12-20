@@ -70,6 +70,8 @@ class OpenAiEngine implements ChatEngine {
         'max_tokens': job.maxTokens,
         'temperature': job.temperature,
         'seed': seed,
+        if (job.templateArgs.isNotEmpty)
+          'chat_template_kwargs': job.templateArgs,
       });
       final body = await utf8.decodeStream(response);
       if (jsonDecode(body)
@@ -236,6 +238,7 @@ class CommandEngine implements Engine {
         'max_tokens': job.maxTokens,
         'temperature': job.temperature,
         'seed': seed,
+        if (job.templateArgs.isNotEmpty) 'template_args': job.templateArgs,
       }),
     );
     unawaited(process.stdin.close().then((_) {}, onError: (_) {}));

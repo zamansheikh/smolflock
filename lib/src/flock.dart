@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'chat.dart';
 import 'discovery.dart';
+import 'expert.dart';
 import 'flock_key.dart';
 import 'job.dart';
 import 'pipe.dart';
@@ -210,6 +211,10 @@ class Flock {
             _ => 0,
           },
           isComputer: hello['computer'] == true,
+          experts: [
+            if (hello['experts'] case final List<Object?> experts)
+              for (final expert in experts.take(16)) ?Expert.fromJson(expert),
+          ],
         );
         _workers[id] = worker;
         _changes.add(null);
@@ -248,6 +253,7 @@ class RemoteWorker implements Worker {
     required this.canChat,
     required this.modelBytes,
     required this.isComputer,
+    required this.experts,
   });
 
   final SecureChannel _channel;
@@ -269,6 +275,8 @@ class RemoteWorker implements Worker {
   final int modelBytes;
   @override
   final bool isComputer;
+  @override
+  final List<Expert> experts;
 
   /// A device that stays silent this long has left the conversation.
   static const _chatLease = Duration(seconds: 8);
@@ -302,6 +310,7 @@ class RemoteWorker implements Worker {
         'temperature': job.temperature,
         'seed': seed,
         'lease_ms': lease.inMilliseconds,
+        if (job.templateArgs.isNotEmpty) 'template_args': job.templateArgs,
       }).ignore();
       // After sending, because a job that is too large throws.
       _waiting[wireId] = waiting;

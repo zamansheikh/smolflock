@@ -5,6 +5,7 @@ import 'dart:math';
 import 'chat.dart';
 import 'discovery.dart';
 import 'engine.dart';
+import 'expert.dart';
 import 'flock_key.dart';
 import 'job.dart';
 import 'pipe.dart';
@@ -27,6 +28,7 @@ class WorkerServer {
     this.discoveryPort = defaultDiscoveryPort,
     this.canWork,
     this.isComputer = true,
+    this.experts = const [],
     RelayClient? relay,
     String? id,
     this.log,
@@ -47,6 +49,9 @@ class WorkerServer {
   /// charging, and the job goes to another device.
   final bool Function()? canWork;
   final bool isComputer;
+
+  /// What the model of [engine] is good at, if we know it.
+  final List<Expert> experts;
 
   final void Function(String message)? log;
   final String id;
@@ -129,21 +134,27 @@ class WorkerServer {
                 'engine': engine.name,
                 'slots': slots,
                 'computer': isComputer,
-                if (engine case final ChatEngine e) ...{
+                if (experts.isNotEmpty)
+                  'experts': [for (final e in experts) e.toJson()],
+                // Nobody should chat with a model that only translates. Devices
+                // with version 0.3 know nothing of experts, but they know this.
+                if (engine case final ChatEngine e
+                    when areGeneral(experts)) ...{
                   'chat': true,
                   'model_bytes': e.modelBytes,
                 },
               });
             case {
-                  'type': 'job',
-                  'id': final String jobId,
-                  'system': final String system,
-                  'prompt': final String prompt,
-                  'max_tokens': final int maxTokens,
-                  'temperature': final num temperature,
-                  'seed': final int seed,
-                  'lease_ms': final int leaseMs,
-                }
+                      'type': 'job',
+                      'id': final String jobId,
+                      'system': final String system,
+                      'prompt': final String prompt,
+                      'max_tokens': final int maxTokens,
+                      'temperature': final num temperature,
+                      'seed': final int seed,
+                      'lease_ms': final int leaseMs,
+                    } &&
+                    final request
                 when welcomed && !mine.containsKey(jobId):
               if (_running.length >= slots || !(canWork?.call() ?? true)) {
                 await channel.send({'type': 'busy', 'id': jobId});
@@ -157,6 +168,7 @@ class WorkerServer {
                 prompt: prompt,
                 maxTokens: maxTokens.clamp(1, _maxTokens),
                 temperature: temperature.toDouble().clamp(0, 2),
+                templateArgs: templateArgsFrom(request['template_args']),
               );
               unawaited(
                 _run(channel, job, seed, leaseMs, cancel).whenComplete(() {

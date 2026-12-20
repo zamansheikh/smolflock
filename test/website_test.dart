@@ -1,23 +1,30 @@
 import 'dart:io';
 
+import 'package:smolflock/smolflock.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
 void main() {
   final page = File('website/index.html').readAsStringSync();
 
-  test('offers the current version', () {
-    final version =
+  test('offers one version, and not one that does not exist yet', () {
+    final newest =
         (loadYaml(File('pubspec.yaml').readAsStringSync())
-            as YamlMap)['version'];
-    final offered = {
-      for (final m in RegExp(r'download/v([0-9.]+)/').allMatches(page)) m[1],
-    };
-    expect(offered, {version});
+                as YamlMap)['version']
+            as String;
+    final version = {
+      for (final m in RegExp(r'download/v([0-9.]+)/').allMatches(page)) m[1]!,
+    }.single;
+    expect(
+      AppRelease(version: version, files: const {}).isNewerThan(newest),
+      isFalse,
+    );
     for (final file in [
       'SmolFlock-$version.dmg',
       'SmolFlock-$version-Setup.exe',
       'SmolFlock-$version-android.apk',
+      'SmolFlock-x86_64.AppImage',
+      'SmolFlock-aarch64.AppImage',
     ]) {
       expect(page, contains('/$file"'));
     }

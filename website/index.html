@@ -65,6 +65,7 @@
     <div class="section-text">
       <h2 id="together-title">Your devices help each other</h2>
       <p>A big computer gives better answers than a phone. So your phone asks it, wherever you are, and carries on alone when it has to.</p>
+      <p>Each device can also be an expert. One phone does the math, another one translates, and they answer your question together.</p>
       <div class="switch" role="group" aria-label="Where are you?">
         <button type="button" data-place="home" aria-pressed="true">At home</button>
         <button type="button" data-place="away" aria-pressed="false">On the way</button>
@@ -124,7 +125,7 @@
         <ul class="less">
           <li>As smart as ChatGPT, Claude or Gemini</li>
           <li>Always right: it can state wrong facts with confidence</li>
-          <li>Up to date: it does not search the web</li>
+          <li>A search engine: if you allow it, it looks things up in Wikipedia, and nowhere else</li>
           <li>Fast on every old phone</li>
         </ul>
       </div>
@@ -135,21 +136,22 @@
   <section class="privacy" id="privacy" aria-labelledby="privacy-title">
     <h2 id="privacy-title">Private, and you can check it</h2>
     <div class="facts">
-      <div><h3>Your words stay with you</h3><p>The AI runs on your devices. There is no SmolFlock account, and we have no server that could read or store your chats.</p></div>
+      <div><h3>Your words stay with you</h3><p>The AI runs on your devices. There is no SmolFlock account, and we have no server that could read or store your chats. If you allow it to look something up, only a few search words go to Wikipedia.</p></div>
       <div><h3>Locked on the way</h3><p>Everything between your devices is encrypted with a key that only they have. Over the internet it passes through a relay, which sees that your devices meet, but not what they say.</p></div>
       <div><h3>Open for everyone to read</h3><p>All of the code is public, including the relay. An independent security review has not happened yet, and we say so. <a href="https://github.com/zamansheikh/smolflock/blob/main/SECURITY.md">Read the details</a></p></div>
     </div>
-    <p class="note">This website has no cookies and no trackers either.</p>
+    <p class="note">Once a day the app asks GitHub if there is a new version. It sends nothing about you, and you can turn it off. If you report a harmful answer, we get that answer, and only then. This website has no cookies and no trackers. <a href="/privacy/">Privacy policy</a></p>
   </section>
 
   <section class="download" id="download" aria-labelledby="download-title">
     <h2 id="download-title">Get SmolFlock</h2>
     <div class="files">
-      <a class="file" data-system="mac" href="https://github.com/zamansheikh/smolflock/releases/download/v0.2.0/SmolFlock-0.2.0.dmg"><strong>Mac</strong><span>macOS 14 or newer, Apple and Intel</span></a>
-      <a class="file" data-system="windows" href="https://github.com/zamansheikh/smolflock/releases/download/v0.2.0/SmolFlock-0.2.0-Setup.exe"><strong>Windows</strong><span>Windows 10 or newer, 64-bit</span></a>
-      <a class="file" data-system="android" href="https://github.com/zamansheikh/smolflock/releases/download/v0.2.0/SmolFlock-0.2.0-android.apk"><strong>Android</strong><span>Android 7 or newer, 64-bit, as an APK</span></a>
+      <a class="file" data-system="mac" href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-0.4.0.dmg"><strong>Mac</strong><span>macOS 14 or newer, Apple and Intel</span></a>
+      <a class="file" data-system="windows" href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-0.4.0-Setup.exe"><strong>Windows</strong><span>Windows 10 or newer, 64-bit</span></a>
+      <a class="file" data-system="android" href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-0.4.0-android.apk"><strong>Android</strong><span>Android 7 or newer, 64-bit, as an APK</span></a>
+      <a class="file" data-system="linux" href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-x86_64.AppImage"><strong>Linux</strong><span>Ubuntu 24.04, Debian 13, Fedora 40 or newer, as an AppImage</span></a>
     </div>
-    <p>An iPhone app is planned. On Linux, use the <a href="https://github.com/zamansheikh/smolflock#build-your-flock-from-the-command-line">command line</a>.</p>
+    <p>SmolFlock tells you when there is a new version, and one tap installs it. An iPhone app is planned. For Linux on ARM, such as a Raspberry Pi 5, there is <a href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-aarch64.AppImage">another file</a>.</p>
     <details>
       <summary>Why does my device show a warning?</summary>
       <p>SmolFlock has no paid developer certificate and is not in a store yet, so your device does not know who made it. Only continue if you downloaded it here or from our GitHub page. Every release lists <a href="https://github.com/zamansheikh/smolflock/releases/latest">checksums</a> to compare.</p>
@@ -157,6 +159,7 @@
         <li><strong>Mac:</strong> open the app once and close the warning. Then choose Open Anyway in System Settings, Privacy &amp; Security.</li>
         <li><strong>Windows:</strong> choose More info, then Run anyway.</li>
         <li><strong>Android:</strong> allow your browser to install apps when the phone asks.</li>
+        <li><strong>Linux:</strong> allow the file to run: right-click it, choose Properties and then Executable as Program.</li>
       </ul>
     </details>
   </section>
@@ -180,7 +183,7 @@
 </main>
 
 <footer>
-  <p>SmolFlock · <a href="https://github.com/zamansheikh/smolflock/blob/main/LICENSE">Apache 2.0</a> · <a href="https://github.com/zamansheikh/smolflock">Source code</a> · <a href="https://github.com/zamansheikh/smolflock/blob/main/SECURITY.md">Security</a></p>
+  <p>SmolFlock · <a href="https://github.com/zamansheikh/smolflock/blob/main/LICENSE">Apache 2.0</a> · <a href="https://github.com/zamansheikh/smolflock">Source code</a> · <a href="https://github.com/zamansheikh/smolflock/blob/main/SECURITY.md">Security</a> · <a href="/privacy/">Privacy</a></p>
 </footer>
 </body>
 </html>

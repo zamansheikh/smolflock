@@ -1,0 +1,35 @@
+# /etc/systemd/system/smolflock-reports.service
+#
+# Read the reports with: cat /var/lib/private/smolflock-reports/*.json
+[Unit]
+Description=SmolFlock reports of harmful answers
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/smolflock/smolflock-reports reports --address 127.0.0.1 --port 47481 --folder /var/lib/smolflock-reports --behind-proxy
+Restart=always
+RestartSec=10
+
+# It may write to its own folder, and nowhere else.
+DynamicUser=yes
+StateDirectory=smolflock-reports
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+MemoryMax=64M
+CPUQuota=10%
+
+[Install]
+WantedBy=multi-user.target

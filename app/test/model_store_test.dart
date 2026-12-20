@@ -6,6 +6,8 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smolflock_app/phone_model.dart';
 
+import 'fakes.dart';
+
 void main() {
   final data = List.generate(300000, (i) => Random(i).nextInt(256));
   late Directory folder;
@@ -118,9 +120,18 @@ void main() {
     );
   });
 
+  test('the app has all experts of the project', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final models = await loadModels();
+    expect([for (final m in models) m.id], [for (final m in testModels) m.id]);
+    // Those for everything come first, the smallest one at the top.
+    expect(models.first.id, 'qwen3.5-0.8b');
+    expect(models.last.isGeneral, isFalse);
+  });
+
   test('every model in the app is pinned and checked', () {
-    expect({for (final m in phoneModels) m.id}, hasLength(phoneModels.length));
-    for (final m in phoneModels) {
+    expect({for (final m in testModels) m.id}, hasLength(testModels.length));
+    for (final m in testModels) {
       expect(m.url, startsWith('https://'), reason: m.id);
       expect(m.url, matches(RegExp('/resolve/[0-9a-f]{40}/')), reason: m.id);
       expect(m.sha256, matches(RegExp(r'^[0-9a-f]{64}$')), reason: m.id);

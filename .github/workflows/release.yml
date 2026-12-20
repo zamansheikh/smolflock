@@ -1,10 +1,9 @@
 name: Installers
 
-# Pushing to a release branch builds installers to try out. Pushing a tag such as
-# v0.1.0 also puts them into a draft release.
+# Pushing a tag such as v0.1.0 builds the installers and puts them into a draft
+# release. To try them out before that, start this by hand.
 on:
   push:
-    branches: ['release/**']
     tags: ['v*']
   workflow_dispatch:
 
@@ -47,6 +46,8 @@ jobs:
         with:
           name: windows
           path: app/build/*-Setup.exe
+      - name: Let an old version update itself
+        run: packaging/windows/try_update.ps1
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -78,21 +79,56 @@ jobs:
           name: macos
           path: app/build/SmolFlock-*.dmg
 
+  linux:
+    strategy:
+      matrix:
+        # The oldest ones that have the C library llama.cpp needs (2.38).
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Flutter and what it needs
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev \
+            fuse3 xvfb imagemagick libegl1 libgl1-mesa-dri
+          git clone --quiet --filter=blob:none --branch stable https://github.com/flutter/flutter.git
+          echo "$PWD/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
+      - run: flutter pub get
+      - run: packaging/linux/build_appimage.sh
+      - name: Start it
+        run: packaging/linux/try_appimage.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.os }}
+          path: app/build/SmolFlock-*.AppImage
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.os }}-screenshot
+          path: app/build/linux.png
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, macos]
+    needs: [windows, macos, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: '{windows,macos}'
+          pattern: '{windows,macos,ubuntu-24.04,ubuntu-24.04-arm}'
           merge-multiple: true
       - name: Create a draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum SmolFlock-*.exe SmolFlock-*.dmg | tee SHA256SUMS
+          sha256sum SmolFlock-*.exe SmolFlock-*.dmg SmolFlock-*.AppImage | tee SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --generate-notes \
-            --title "SmolFlock ${GITHUB_REF_NAME#v}" SmolFlock-*.exe SmolFlock-*.dmg SHA256SUMS
+            --title "SmolFlock ${GITHUB_REF_NAME#v}" SmolFlock-*.exe SmolFlock-*.dmg \
+            SmolFlock-*.AppImage SHA256SUMS

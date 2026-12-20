@@ -30,6 +30,13 @@
 	<string>NSApplication</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>SmolFlock finds and works with your other devices on this network.</string>
+	<!-- The app looks for updates itself and lets Sparkle install them. -->
+	<key>SUPublicEDKey</key>
+	<string>CSFzmu19gssuzw3JJ+8Y3knUOfiplXoKBbMJkWjymE0=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 </dict>

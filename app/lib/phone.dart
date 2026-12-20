@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-/// Battery and heat, as Android reports them.
+/// Battery and heat, as the phone reports them.
 class PhoneStatus {
   const PhoneStatus({
     required this.battery,
     required this.charging,
-    required this.celsius,
+    this.celsius,
     this.heat = 0,
   });
 
@@ -16,10 +16,11 @@ class PhoneStatus {
   final int battery;
   final bool charging;
 
-  /// The temperature of the battery.
-  final double celsius;
+  /// The temperature of the battery, or null on an iPhone, which keeps it secret.
+  final double? celsius;
 
-  /// Android's thermal status: 0 is none, 3 is severe, 6 is shutdown.
+  /// Android's thermal status: 0 is none, 3 is severe, 6 is shutdown. An iPhone
+  /// translates its own into it.
   final int heat;
 }
 
@@ -44,7 +45,7 @@ class LendingRules {
     if (status == null) return 'Reading the battery';
     final limit = cooling ? _coolAgain : _tooWarm;
     if (status.heat >= (cooling ? _severe - 1 : _severe) ||
-        status.celsius >= limit) {
+        (status.celsius ?? 0) >= limit) {
       return coolingDown;
     }
     if (onlyWhileCharging && !status.charging) return 'Waiting for a charger';
@@ -62,6 +63,9 @@ abstract interface class Phone {
 
   /// Whether it has a camera to scan with, and a battery and heat to mind.
   bool get isHandheld;
+
+  /// Whether the app goes on when it is not on screen.
+  bool get worksInBackground;
 
   /// A null stands for a tap on Stop in the notification.
   Stream<PhoneStatus?> get status;
@@ -81,6 +85,9 @@ class Computer implements Phone {
 
   @override
   bool get isHandheld => false;
+
+  @override
+  bool get worksInBackground => true;
 
   @override
   Stream<PhoneStatus?> get status => Stream.value(
@@ -103,7 +110,8 @@ class Computer implements Phone {
   Future<void> hearOthers({required bool on}) async {}
 }
 
-class AndroidPhone implements Phone {
+/// A phone whose native part answers on the channels below.
+abstract class _NativePhone implements Phone {
   static const _lending = MethodChannel('smolflock/lending');
   static const _status = EventChannel('smolflock/status');
 
@@ -119,13 +127,12 @@ class AndroidPhone implements Phone {
       {
         'battery': final int battery,
         'charging': final bool charging,
-        'celsius': final double celsius,
         'heat': final int heat,
       } =>
         PhoneStatus(
           battery: battery,
           charging: charging,
-          celsius: celsius,
+          celsius: event['celsius'] as double?,
           heat: heat,
         ),
       _ => null,
@@ -137,16 +144,35 @@ class AndroidPhone implements Phone {
       await _lending.invokeMethod<String>('phoneName') ?? 'phone';
 
   @override
-  Future<void> askToNotify() => _lending.invokeMethod('askToNotify');
-
-  @override
   Future<void> keepAwake(String notification) =>
       _lending.invokeMethod('start', {'text': notification});
 
   @override
   Future<void> letSleep() => _lending.invokeMethod('stop');
+}
+
+class AndroidPhone extends _NativePhone {
+  @override
+  bool get worksInBackground => true;
+
+  @override
+  Future<void> askToNotify() =>
+      _NativePhone._lending.invokeMethod('askToNotify');
 
   @override
   Future<void> hearOthers({required bool on}) =>
-      _lending.invokeMethod('hearOthers', on);
+      _NativePhone._lending.invokeMethod('hearOthers', on);
+}
+
+/// iOS pauses an app that is not on screen. So an iPhone only helps while the
+/// app is open, keeps its screen on meanwhile, and needs no notification.
+class IPhone extends _NativePhone {
+  @override
+  bool get worksInBackground => false;
+
+  @override
+  Future<void> askToNotify() async {}
+
+  @override
+  Future<void> hearOthers({required bool on}) async {}
 }

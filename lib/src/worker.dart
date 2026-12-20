@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'chat.dart';
 import 'engine.dart';
+import 'expert.dart';
 import 'job.dart';
 
 /// The device left before it finished.
@@ -35,6 +36,10 @@ abstract interface class Worker {
   int get slots;
   bool get isConnected;
 
+  /// What its model is good at. Without any, it is a general model that we know
+  /// nothing about.
+  List<Expert> get experts;
+
   /// Whether [chat] works.
   bool get canChat;
 
@@ -56,11 +61,14 @@ class LocalWorker implements Worker {
     this.name = 'this device',
     this.slots = 1,
     this.isComputer = true,
+    this.experts = const [],
   });
 
   final Engine engine;
   @override
   final bool isComputer;
+  @override
+  final List<Expert> experts;
 
   @override
   String get id => 'local';
@@ -84,7 +92,7 @@ class LocalWorker implements Worker {
   }
 
   @override
-  bool get canChat => engine is ChatEngine;
+  bool get canChat => engine is ChatEngine && isGeneral;
 
   @override
   int get modelBytes => switch (engine) {

@@ -20,9 +20,18 @@ sign=(codesign --force --sign "${SIGN_IDENTITY:--}")
 if [[ -n ${SIGN_IDENTITY:-} ]]; then
   sign+=(--options runtime --timestamp)
 fi
+# Sparkle has programs of its own inside, and they come first.
+sparkle=$app/Contents/Frameworks/Sparkle.framework/Versions/B
+for item in XPCServices/Installer.xpc XPCServices/Downloader.xpc Autoupdate Updater.app; do
+  "${sign[@]}" --options runtime --preserve-metadata=entitlements "$sparkle/$item"
+done
 find "$app/Contents/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) \
   -print0 | while IFS= read -r -d '' item; do "${sign[@]}" "$item"; done
-"${sign[@]}" --entitlements macos/Runner/Release.entitlements "$app"
+# Xcode would fill in the name of the app.
+id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Contents/Info.plist")
+sed "s/\$(PRODUCT_BUNDLE_IDENTIFIER)/$id/" macos/Runner/Release.entitlements \
+  > build/mac.entitlements
+"${sign[@]}" --entitlements build/mac.entitlements "$app"
 codesign --verify --deep --strict "$app"
 
 # dmgbuild draws the window without Finder, so this also works on a server.

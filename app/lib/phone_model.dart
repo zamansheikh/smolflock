@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
+import 'package:smolflock/smolflock.dart';
 
 /// A model the app can download.
 ///
@@ -17,52 +19,61 @@ class PhoneModel {
     required this.sha256,
     required this.url,
     required this.license,
+    this.expert,
   });
+
+  PhoneModel.of(Expert expert)
+    : this(
+        id: expert.name,
+        name: expert.title,
+        advice: expert.description,
+        bytes: expert.model!.bytes,
+        sha256: expert.model!.sha256,
+        url: expert.model!.url,
+        license: expert.model!.license,
+        expert: expert,
+      );
 
   final String id;
   final String name;
 
-  /// Which devices it suits.
+  /// What it is for, and which devices it suits.
   final String advice;
   final int bytes;
   final String sha256;
   final String url;
   final String license;
 
+  /// What it is good at and how to ask it.
+  final Expert? expert;
+
+  /// Whether one can chat with it.
+  bool get isGeneral => areGeneral([?expert]);
+
   String get size => bytes >= 1000000000
       ? '${(bytes / 1e9).toStringAsFixed(1)} GB'
       : '${(bytes / 1e6).round()} MB';
 }
 
-const phoneModels = [
-  PhoneModel(
-    id: 'qwen3.5-0.8b',
-    name: 'Qwen3.5 0.8B',
-    advice: 'Quick, for simple work. Too small for a good chat.',
-    bytes: 532517120,
-    sha256: 'bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517',
-    url: 'https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf',
-    license: 'Apache 2.0',
-  ),
-  PhoneModel(
-    id: 'qwen3.5-2b',
-    name: 'Qwen3.5 2B',
-    advice: 'A good start for chatting. For 6 GB of memory or more.',
-    bytes: 1280835840,
-    sha256: 'aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223',
-    url: 'https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf',
-    license: 'Apache 2.0',
-  ),
-  PhoneModel(
-    id: 'gemma-4-e2b',
-    name: 'Gemma 4 E2B',
-    advice: 'The most capable here. For 12 GB of memory or more.',
-    bytes: 3106738272,
-    sha256: '740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8',
-    url: 'https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/0314792d7f1f7e229411f620751375812bb9faf2/gemma-4-E2B-it-Q4_K_M.gguf',
-    license: 'Apache 2.0',
-  ),
-];
+/// The models that come with the app: those for everything first, and then the
+/// experts for one thing. Each is described in an `expert.yaml`.
+Future<List<PhoneModel>> loadModels() async {
+  final assets = await AssetManifest.loadFromAssetBundle(rootBundle);
+  return sortedModels([
+    for (final asset in assets.listAssets())
+      if (asset.startsWith('packages/smolflock/experts/'))
+        Expert.parse(await rootBundle.loadString(asset)),
+  ]);
+}
+
+List<PhoneModel> sortedModels(Iterable<Expert> experts) =>
+    [
+      for (final expert in experts)
+        if (expert.model != null) PhoneModel.of(expert),
+    ]..sort((a, b) {
+      if (a.isGeneral != b.isGeneral) return a.isGeneral ? -1 : 1;
+      return a.bytes.compareTo(b.bytes);
+    });
 
 /// A download that stopped, with a message for the user.
 class DownloadException implements Exception {
@@ -75,9 +86,12 @@ class DownloadException implements Exception {
 
 /// Keeps model files on this device.
 class ModelStore {
-  ModelStore(this.folder);
+  ModelStore(this.folder, {this.models = const []});
 
   final Directory folder;
+
+  /// What can be downloaded.
+  final List<PhoneModel> models;
 
   File file(PhoneModel model) => File(p.join(folder.path, '${model.id}.gguf'));
   File _part(PhoneModel model) => File('${file(model).path}.part');

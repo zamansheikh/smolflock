@@ -3,7 +3,7 @@
 Each step has to prove something before the next one starts.
 
 1. **Core** (0.1, done): devices find each other, share work and recover.
-2. **Android app** (done, not in stores yet): lend a phone by scanning the join
+2. **Android app** (done, in review at Google Play): lend a phone by scanning the join
    code. It works in the background and rests when it is hot or not charging.
 3. **Measurements** ([started](benchmarks.md)): five similar devices against one,
    with the same model. Time, quality and battery. We publish the results whichever
@@ -15,13 +15,22 @@ Each step has to prove something before the next one starts.
 7. **Computing power for public projects.** People could lend devices to public work,
    such as translating free schoolbooks. Private chats never go to strangers. This
    needs answers to hard questions about cheating and abuse first.
-8. **Is a flock ever smarter, or only faster?** With the same total tokens,
-   compare one answer, one answer with tools, and several tries with a checker.
-9. **Tools**: exact helpers such as a calculator, so a model never has to guess a
-   sum.
-10. **iPhone app**: lending while the app is open.
+8. **[Experts](experts.md)** (started): each device is good at something else, and they do a
+   job together, in the chat and on the command line. Next are measurements with
+   several phones, at least two copies of each expert, and answers that several devices vote on. Later, many small additions (LoRA)
+   to one shared model could give a single phone several experts.
+9. **Tools** (started): the model looks things up in Wikipedia when it needs to. Next are
+   exact helpers such as a calculator and the weather, so it never has to guess.
+10. **iPhone app** (started): lending while the app is open. It works on the simulator. Next
+    are a real iPhone, and Apple's permission to find other devices on the network.
+11. **Big models on many small devices** ([research](https://github.com/zamansheikh/smolflock/issues/24)):
+    a model that fits on none of the devices, such as a 200 GB model on hundreds of
+    phones, with answers in seconds. Done the simple way, a 300-word answer would take
+    hours, so we hunt for ways around that: shorter chains, more copies, models that use
+    only part of themselves for each word, and a small model that guesses ahead. First
+    step: two to four computers at home, measured.
 
 ## Not planned
 
-Cryptocurrency or tokens, sending private work to strangers, training models, and
-splitting one model across phones. The reasons are in [architecture.md](architecture.md).
+Cryptocurrency or tokens, sending private work to strangers, and training models. The
+reasons are in [architecture.md](architecture.md).

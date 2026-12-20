@@ -1,0 +1,20 @@
+name: qwen2.5-math
+title: Qwen2.5 Math 1.5B
+description: Solves calculations and word problems step by step.
+
+abilities:
+  math: 80
+
+system: Please reason step by step, and put your final answer within \boxed{}.
+prompt: "{{task}}"
+result:
+  after: \boxed{
+  before: "}"
+
+languages: [English, Chinese]
+
+model:
+  url: https://huggingface.co/bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF/resolve/951ed2aea09c43e331c612e74d83e4a23ca98e3b/Qwen2.5-Math-1.5B-Instruct-Q4_K_M.gguf
+  bytes: 986048832
+  sha256: 9614a50f03c897028920ca0dc4365da570bf587f9ee7768261216fe370b37e8e
+  license: Apache 2.0

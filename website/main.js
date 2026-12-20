@@ -1,12 +1,13 @@
 // Everything here is decoration or convenience: the page works without it.
 
 // ---- The right download first
-const systems = { mac: 'Mac', windows: 'Windows', android: 'Android' };
+const systems = { mac: 'Mac', windows: 'Windows', android: 'Android', linux: 'Linux' };
 const agent = navigator.userAgent;
 const system = /Android/.test(agent) ? 'android'
   : /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1) ? null
   : /Macintosh/.test(agent) ? 'mac'
-  : /Windows/.test(agent) ? 'windows' : null;
+  : /Windows/.test(agent) ? 'windows'
+  : /Linux x86_64/.test(agent) ? 'linux' : null;
 if (system) {
   const file = document.querySelector(`[data-system="${system}"]`);
   file.classList.add('yours');

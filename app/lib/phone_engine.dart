@@ -66,6 +66,7 @@ class PhoneEngine implements DisposableEngine, ChatEngine {
               seed: seed,
             ),
             enableThinking: false,
+            chatTemplateKwargs: job.templateArgs,
           )
           .collect();
       if (cancel.isCancelled) throw EngineException('Cancelled');

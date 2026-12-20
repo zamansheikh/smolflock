@@ -1,0 +1,38 @@
+Your own AI. Free and private.
+
+SmolFlock runs AI on your phone itself. Download a model once, and then chat, write, translate and learn without internet, without an account and without paying anything. Your words stay on devices you own.
+
+CHAT
+• Ask anything: explanations, emails, ideas, homework help, simple code
+• Works on a plane, in a village or in a cellar
+• Speaks English, বাংলা, Español, हिन्दी and many more languages
+• Knows the date, and can look things up in Wikipedia if you allow it, with its sources
+
+YOUR DEVICES ARE A TEAM
+• Add your other phones and computers with a code
+• A computer gives better answers than a phone, so your phone can ask it, at home or on the way
+• Give each device its own talent: one does the math, another one translates. When a question needs both, they work on it together, and you see who does what
+• An old phone in a drawer becomes useful again
+
+WORK
+• Summarize long texts, translate, sort lists and pull out names and dates
+• Your devices share the work, check the answers, and go on if one of them leaves
+
+PRIVATE, AND YOU CAN CHECK IT
+• No account, no ads, no tracking
+• We have no server that could read your chats
+• Everything between your devices is encrypted with a key that only they have
+• Open source: anyone can read the code
+
+GOOD TO KNOW
+• The models are small, so that they fit on your phone. They are good at everyday questions, but they are not as smart as the big AI services, and they can state wrong facts with confidence. Check what matters.
+• For chatting we recommend a phone with 6 GB of memory or more. Weaker phones can do simple work, or ask your other devices.
+• A model is a download of 0.5 to 3.1 GB. Please use Wi-Fi.
+• Answers take a moment, depending on your phone.
+• A phone that helps your other devices does so only while it charges, unless you change that, and it rests when it gets warm.
+• You can report a harmful answer with the flag below it.
+
+SmolFlock is free software under the Apache License 2.0. The models are made by others and have their own licenses, which you find in the app.
+
+Website: https://smolflock.zamansheikh.com
+Source code: https://github.com/zamansheikh/smolflock

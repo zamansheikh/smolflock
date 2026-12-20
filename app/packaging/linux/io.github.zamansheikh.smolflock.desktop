@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SmolFlock
+Comment=AI that runs on your own devices
+Exec=smolflock
+Icon=io.github.zamansheikh.smolflock
+Categories=Utility;
+Terminal=false
+StartupWMClass=io.github.zamansheikh.smolflock

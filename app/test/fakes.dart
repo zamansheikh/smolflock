@@ -1,15 +1,23 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:smolflock/smolflock.dart';
 import 'package:smolflock_app/phone.dart';
 import 'package:smolflock_app/phone_engine.dart';
+import 'package:smolflock_app/phone_model.dart';
+
+/// The models of the app, without its assets.
+final testModels = sortedModels(ExpertLibrary([Directory('../experts')]).all());
 
 class FakePhone implements Phone {
   final _status = StreamController<PhoneStatus?>.broadcast();
   bool awake = false;
   String? notification;
 
-  void set({bool charging = true, double celsius = 30}) => _status.add(
+  @override
+  bool worksInBackground = true;
+
+  void set({bool charging = true, double? celsius = 30}) => _status.add(
     PhoneStatus(battery: 80, charging: charging, celsius: celsius),
   );
   void tapStop() => _status.add(null);
@@ -37,9 +45,12 @@ class FakePhone implements Phone {
 }
 
 class FakeEngine implements DisposableEngine, ChatEngine {
-  FakeEngine({this.reply = 'Hi', this.hold});
+  FakeEngine({this.reply = 'Hi', this.hold, this.modelBytes = 5, this.search});
 
   final String reply;
+
+  /// What it wants to search for, if it is big enough to be asked.
+  final String? search;
 
   /// Keeps an answer open until it completes.
   final Future<void>? hold;
@@ -56,13 +67,18 @@ class FakeEngine implements DisposableEngine, ChatEngine {
   }
 
   @override
-  int get modelBytes => 5;
+  final int modelBytes;
 
   @override
   Stream<String> chat(
     ChatRequest request, {
     required CancelToken cancel,
   }) async* {
+    if (request.messages.firstOrNull?.text.startsWith('Decide whether') ??
+        false) {
+      yield search == null ? 'NO' : 'SEARCH: $search';
+      return;
+    }
     asked = request;
     await _work();
     for (final word in reply.split(' ')) {

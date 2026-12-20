@@ -29,6 +29,11 @@ be able to explain it.
 3. Try it on a real small model and paste an example of the result into your
    pull request. Include one that went wrong, if you saw any.
 
+## Add an expert (no programming needed)
+
+Do you know a small model that is good at something? Describe it in one text file.
+[docs/experts.md](docs/experts.md) explains how, and how to measure it.
+
 ## Change the code
 
 ```bash

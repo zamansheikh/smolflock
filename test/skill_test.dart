@@ -32,6 +32,64 @@ void main() {
       );
     });
 
+    test('splits Chinese and Japanese at sentence ends, losing nothing', () {
+      for (final sentence in ['鸟群一起飞行。', '鳥の群れが一緒に飛びます。']) {
+        final text = sentence * 400;
+        final pieces = splitText(text, SplitBy.words, maxWords: 100);
+        expect(pieces.length, greaterThan(1), reason: sentence);
+        expect(pieces.join(), text, reason: sentence);
+        for (final piece in pieces) {
+          expect(piece, endsWith('。'), reason: sentence);
+          // Two characters count as one word, plus the sentence ends.
+          expect(piece.runes.length, lessThanOrEqualTo(2 * 100 + 40));
+        }
+      }
+    });
+
+    test('splits Thai, which has spaces only between phrases', () {
+      final text = 'นกบินไปด้วยกัน ' * 1000;
+      final pieces = splitText(text, SplitBy.words, maxWords: 100);
+      expect(pieces.length, greaterThan(1));
+      expect(pieces.join(' '), text.trim());
+      for (final piece in pieces) {
+        // Two characters count as one word, plus the spaces between phrases.
+        expect(piece.runes.length, lessThanOrEqualTo(2 * 100 + 20));
+      }
+    });
+
+    test('a spaceless text with no sentence ends is still cut', () {
+      final text = '字' * 3000;
+      final pieces = splitText(text, SplitBy.words, maxWords: 600);
+      expect(pieces.join(), text);
+      for (final piece in pieces) {
+        expect(piece.runes.length, lessThanOrEqualTo(2 * 600));
+      }
+    });
+
+    test('Korean has spaces, so it splits as spaced text always has', () {
+      final text = '새들이 함께 날아갑니다. 서로 도와줍니다. ' * 20;
+      final pieces = splitText(text, SplitBy.words, maxWords: 30);
+      expect(pieces, hasLength(4));
+      expect(pieces.join('\n\n'), isNot(contains('날아갑니다.서로')));
+      final space = RegExp(r'\s+');
+      expect(pieces.join(' ').split(space), text.trim().split(space));
+    });
+
+    test('closing quotes and ？！ stay with their sentence', () {
+      const text = '老师说：“今天我们学习鸟类。”学生问：“它们为什么一起飞？！”老师笑了。';
+      final pieces = splitText(text, SplitBy.words, maxWords: 10);
+      expect(pieces, ['老师说：“今天我们学习鸟类。”', '学生问：“它们为什么一起飞？！”老师笑了。']);
+      expect(pieces.join(), text);
+    });
+
+    test('a mixed text keeps the space after a sentence', () {
+      final text =
+          'The birds fly together 鸟 today. They help each other 鸟 now. ' * 20;
+      final pieces = splitText(text, SplitBy.words, maxWords: 30);
+      expect(pieces.join('\n\n'), isNot(contains('today.They')));
+      expect(pieces.join('\n\n'), contains('today.\n\nThey'));
+    });
+
     test('ignores empty lines and Windows line ends', () {
       expect(splitText('a\r\n\r\nb\n', SplitBy.lines), ['a', 'b']);
       expect(splitText('a\r\n\r\nb', SplitBy.paragraphs), ['a', 'b']);
@@ -71,6 +129,10 @@ void main() {
     expect(problems(r"  - matches: '^\d+$'", '12'), isEmpty);
     expect(problems("  - not_matches: 'sorry'", 'so sorry'), hasLength(1));
     expect(problems('  - max_words: 2', '  '), ['the answer is empty']);
+    // 3,000 Chinese characters are about 1,500 words, not one.
+    expect(problems('  - max_words: 50', '字' * 3000), hasLength(1));
+    expect(problems('  - max_words: 50', '字' * 100), isEmpty);
+    expect(problems('  - min_words: 50', '字' * 100), isEmpty);
   });
 
   test('mistakes in a skill file are explained', () {
@@ -97,6 +159,41 @@ void main() {
         .single;
     expect(job.problemsWith('good'), isEmpty);
     expect(job.problemsWith('great'), hasLength(1));
+  });
+
+  test(
+    'the proofread skill corrects each paragraph and keeps correct text',
+    () {
+      final skill = SkillLibrary([Directory('skills')]).find('proofread');
+      final jobs = skill.jobsFor(
+        'Their going to teh park.\n\nThis sentence is already correct.',
+        source: 'x',
+      );
+      expect(jobs, hasLength(2));
+      expect(jobs[0].prompt, contains('Their going to teh park.'));
+      expect(jobs[0].prompt, contains('already correct'));
+      expect(jobs[0].prompt, contains('return it unchanged'));
+      expect(jobs[0].prompt, contains('corrected text only'));
+      expect(jobs[1].prompt, contains('This sentence is already correct.'));
+      expect(skill.joinWith, '\n\n');
+      expect(skill.system, contains('Keep British or American spelling'));
+      expect(skill.system, contains('the way dates are written'));
+    },
+  );
+
+  test('the simplify skill works paragraph by paragraph', () {
+    final skill = SkillLibrary([Directory('skills')]).find('simplify');
+    final jobs = skill.jobsFor(
+      'Pay by 1 May 2026.\n\nAsk Mrs. Ito.',
+      source: 'x',
+      params: {'language': 'English'},
+    );
+    expect(jobs, hasLength(2));
+    expect(jobs.first.prompt, contains('simple English'));
+    expect(jobs.first.prompt, contains('short sentences'));
+    expect(jobs.first.prompt, contains('date, time, amount'));
+    expect(jobs.first.prompt, contains('Pay by 1 May 2026.'));
+    expect(jobs.last.prompt, contains('Ask Mrs. Ito.'));
   });
 
   test('every skill in the repository is valid and usable', () {

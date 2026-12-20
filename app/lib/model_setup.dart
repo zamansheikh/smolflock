@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smolflock/smolflock.dart';
 
+import 'abilities.dart';
 import 'flock_bird.dart';
 import 'local_model.dart';
 import 'phone_model.dart';
@@ -12,9 +14,12 @@ import 'widgets.dart';
 /// Chooses the model of this device and downloads it if needed. It goes on
 /// while the user is on another screen.
 class ModelSetup extends ChangeNotifier {
-  ModelSetup(this.model, {required this.beforeChange});
+  ModelSetup(this.model, {required this.beforeChange, required this.others});
 
   final LocalModel model;
+
+  /// The other devices, to tell which experts are missing.
+  final List<Worker> Function() others;
 
   /// Stops everything that uses the current model.
   final Future<void> Function() beforeChange;
@@ -77,8 +82,12 @@ class ModelSetup extends ChangeNotifier {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) =>
-          _ModelSheet(store: model.store, current: model.chosen, noun: noun),
+      builder: (_) => _ModelSheet(
+        store: model.store,
+        current: model.chosen,
+        noun: noun,
+        others: others(),
+      ),
     );
     if (choice != null) await choose(choice);
   }
@@ -116,7 +125,9 @@ class ModelCard extends StatelessWidget {
                 ? 'Debug builds only. Gives no real answers.'
                 : model.chosen == null
                 ? 'This $noun needs one to answer by itself.'
-                : 'On this $noun · ${model.chosen!.size}',
+                : model.chosen!.isGeneral
+                ? 'On this $noun · ${model.chosen!.size}'
+                : 'An expert for your flock · ${model.chosen!.size}',
           ),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => setup.ask(context, noun: noun),
@@ -178,11 +189,13 @@ class _ModelSheet extends StatefulWidget {
     required this.store,
     required this.current,
     required this.noun,
+    required this.others,
   });
 
   final ModelStore store;
   final PhoneModel? current;
   final String noun;
+  final List<Worker> others;
 
   @override
   State<_ModelSheet> createState() => _ModelSheetState();
@@ -193,76 +206,113 @@ class _ModelSheetState extends State<_ModelSheet> {
   String get _recommended =>
       widget.noun == 'computer' ? 'gemma-4-e2b' : 'qwen3.5-2b';
 
+  /// Why to take [model] or not, next to what it is.
+  (String, Color)? _hint(PhoneModel model) {
+    if (model.id == _recommended) {
+      return ('Recommended for this ${widget.noun}', Brand.sun);
+    }
+    final expert = model.expert;
+    if (model.isGeneral || expert == null || widget.others.isEmpty) return null;
+    for (final ability in shownAbilities([expert])) {
+      final best = bestAt(ability, widget.others);
+      if (best == null) return ('Missing in your flock', Brand.sun);
+      if (best.scoreFor(ability) >= expert.abilities[ability]!) {
+        return ('${best.name} is as good at this', Brand.mist);
+      }
+    }
+    return ('Better than what your flock has', Brand.sun);
+  }
+
   @override
-  Widget build(BuildContext context) => ListView(
-    shrinkWrap: true,
-    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-    children: [
-      Text(
-        'Choose a model',
-        style: Theme.of(context).textTheme.headlineSmall
-            ?.copyWith(fontWeight: FontWeight.w800),
-      ),
-      const SizedBox(height: 6),
-      const Text(
-        'Downloaded once from Hugging Face. After that it works without '
-        'internet.',
-        style: TextStyle(color: Brand.mist),
-      ),
-      const SizedBox(height: 16),
-      for (final model in phoneModels) ...[
-        BrandCard(
-          child: ListTile(
-            contentPadding: const EdgeInsets.fromLTRB(18, 8, 10, 8),
-            title: Text(
-              model.name,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            subtitle: Text.rich(
-              TextSpan(
-                children: [
-                  if (model.id == _recommended)
-                    TextSpan(
-                      text: 'Recommended for this ${widget.noun}\n',
-                      style: const TextStyle(
-                        color: Brand.sun,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  TextSpan(
-                    text: '${model.advice}\n${model.size} · ${model.license}',
-                  ),
-                ],
-              ),
-            ),
-            trailing: !widget.store.has(model)
-                ? const Padding(
-                    padding: EdgeInsets.only(right: 10),
-                    child: Icon(Icons.download_rounded, color: Brand.sun),
-                  )
-                : widget.current?.id == model.id
-                ? const Padding(
-                    padding: EdgeInsets.only(right: 10),
-                    child: Icon(Icons.check_circle_rounded, color: Brand.sun),
-                  )
-                : IconButton(
-                    tooltip: 'Remove ${model.name}',
-                    icon: const Icon(Icons.delete_outline_rounded),
-                    onPressed: () async {
-                      await widget.store.delete(model);
-                      if (mounted) setState(() {});
-                    },
-                  ),
-            onTap: () => Navigator.of(context).pop(model),
+  Widget build(BuildContext context) {
+    final models = widget.store.models;
+    return ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      children: [
+        Text(
+          'Choose a model',
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Downloaded once from Hugging Face. After that it works without '
+          'internet.',
+          style: TextStyle(color: Brand.mist),
+        ),
+        const SizedBox(height: 16),
+        for (final model in models)
+          if (model.isGeneral) _tile(model),
+        const SizedBox(height: 14),
+        const Text(
+          'Experts',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Good at one thing, but not for chatting. Lend one, and it helps when '
+          'you chat on another device with a model from above.',
+          style: const TextStyle(color: Brand.mist, height: 1.4),
+        ),
+        const SizedBox(height: 14),
+        for (final model in models)
+          if (!model.isGeneral) _tile(model),
+        if (kDebugMode)
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(PracticeEngine.id),
+            child: const Text('Use the practice model (debug build)'),
           ),
-        ),
-        const SizedBox(height: 10),
       ],
-      if (kDebugMode)
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(PracticeEngine.id),
-          child: const Text('Use the practice model (debug build)'),
+    );
+  }
+
+  Widget _tile(PhoneModel model) {
+    final hint = _hint(model);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: BrandCard(
+        child: ListTile(
+          contentPadding: const EdgeInsets.fromLTRB(18, 8, 10, 8),
+          title: Text(
+            model.name,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          subtitle: Text.rich(
+            TextSpan(
+              children: [
+                if (hint case (final text, final color))
+                  TextSpan(
+                    text: '$text\n',
+                    style: TextStyle(color: color, fontWeight: FontWeight.w700),
+                  ),
+                TextSpan(
+                  text: '${model.advice}\n${model.size} · ${model.license}',
+                ),
+              ],
+            ),
+          ),
+          trailing: !widget.store.has(model)
+              ? const Padding(
+                  padding: EdgeInsets.only(right: 10),
+                  child: Icon(Icons.download_rounded, color: Brand.sun),
+                )
+              : widget.current?.id == model.id
+              ? const Padding(
+                  padding: EdgeInsets.only(right: 10),
+                  child: Icon(Icons.check_circle_rounded, color: Brand.sun),
+                )
+              : IconButton(
+                  tooltip: 'Remove ${model.name}',
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  onPressed: () async {
+                    await widget.store.delete(model);
+                    if (mounted) setState(() {});
+                  },
+                ),
+          onTap: () => Navigator.of(context).pop(model),
         ),
-    ],
-  );
+      ),
+    );
+  }
 }

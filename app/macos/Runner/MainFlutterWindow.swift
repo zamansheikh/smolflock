@@ -2,6 +2,8 @@ import Cocoa
 import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
+  private var updates: Updates?
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     self.contentViewController = flutterViewController
@@ -16,6 +18,7 @@ class MainFlutterWindow: NSWindow {
     self.appearance = NSAppearance(named: .darkAqua)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    updates = Updates(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }

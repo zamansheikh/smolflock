@@ -1,9 +1,16 @@
 name: CI
 
+# Kept small on purpose: run the checks on your own computer before you push.
 on:
   push:
-    branches: [main, 'release/**']
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'website/**', 'store/**', 'tools/experts/**']
   pull_request:
+
+# A newer push makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -13,7 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Macs and Windows cost much more, so they only check what others send us.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "macos-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -45,3 +53,4 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --debug --target-platform android-arm64
+        if: github.event_name == 'pull_request'

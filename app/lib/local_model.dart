@@ -37,7 +37,7 @@ class LocalModel extends ChangeNotifier {
 
   /// The chosen model, if it is on this device.
   PhoneModel? get chosen {
-    for (final model in phoneModels) {
+    for (final model in store.models) {
       if (model.id == settings.modelId && store.has(model)) return model;
     }
     return null;
@@ -49,6 +49,9 @@ class LocalModel extends ChangeNotifier {
   bool get isReady => chosen != null || isPractice;
   String? get name => isPractice ? PracticeEngine.title : chosen?.name;
   int get bytes => isPractice ? 1 : chosen?.bytes ?? 0;
+
+  /// What it is good at.
+  List<Expert> get experts => isPractice ? const [] : [?chosen?.expert];
 
   Future<void> choose(String? id) async {
     if (settings.modelId == id) return notifyListeners();
@@ -191,7 +194,9 @@ class LocalChatWorker implements Worker {
   @override
   bool get isConnected => model.isReady;
   @override
-  bool get canChat => model.isReady;
+  bool get canChat => model.isReady && isGeneral;
+  @override
+  List<Expert> get experts => model.experts;
 
   @override
   Stream<String> chat(ChatRequest request) async* {
@@ -206,6 +211,21 @@ class LocalChatWorker implements Worker {
   }
 
   @override
-  Attempt start(Job job, {required int seed, required Duration lease}) =>
-      throw UnsupportedError('Lend this device to give it jobs.');
+  Attempt start(Job job, {required int seed, required Duration lease}) {
+    final cancel = CancelToken();
+    Future<Answer> run() async {
+      final engine = await model.borrow();
+      try {
+        return await engine.run(job, seed: seed, cancel: cancel);
+      } finally {
+        await engine.dispose();
+      }
+    }
+
+    return Attempt(
+      answer: run(),
+      alive: Stream.periodic(lease ~/ 3),
+      cancel: cancel.cancel,
+    );
+  }
 }

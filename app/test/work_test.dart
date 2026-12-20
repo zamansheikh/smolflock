@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smolflock/smolflock.dart';
@@ -12,6 +13,7 @@ import 'package:smolflock_app/main.dart';
 import 'package:smolflock_app/phone.dart';
 import 'package:smolflock_app/phone_model.dart';
 import 'package:smolflock_app/settings.dart';
+import 'package:smolflock_app/updates.dart';
 import 'package:smolflock_app/work.dart';
 import 'package:smolflock_app/work_panel.dart';
 
@@ -40,7 +42,10 @@ void main() {
     final link = FlockLink(
       flockKey: key,
       lender: lender,
-      model: LocalModel(settings: lender.settings, store: ModelStore(folder)),
+      model: LocalModel(
+        settings: lender.settings,
+        store: ModelStore(folder, models: testModels),
+      ),
       discover: false,
     );
     final work = FlockWork(link);
@@ -70,6 +75,28 @@ void main() {
     await link.close();
   });
 
+  test(
+    'saving the results writes them, and cancelling writes nothing',
+    () async {
+      final target = File('${folder.path}/results.txt');
+      expect(
+        await saveTextFile(
+          '# a.txt\n\none\n\n# b.txt\n\ntwo',
+          chooseLocation: () async => FileSaveLocation(target.path),
+        ),
+        isTrue,
+      );
+      expect(target.readAsStringSync(), '# a.txt\n\none\n\n# b.txt\n\ntwo');
+
+      final cancelled = File('${folder.path}/cancelled.txt');
+      expect(
+        await saveTextFile('one', chooseLocation: () async => null),
+        isFalse,
+      );
+      expect(cancelled.existsSync(), isFalse);
+    },
+  );
+
   for (final size in [const Size(1080, 760), const Size(420, 560)]) {
     testWidgets('the computer layout fits in $size', (tester) async {
       tester.view
@@ -86,8 +113,12 @@ void main() {
             settings: settings,
             announce: false,
           ),
-          model: LocalModel(settings: settings, store: ModelStore(folder)),
+          model: LocalModel(
+            settings: settings,
+            store: ModelStore(folder, models: testModels),
+          ),
           chats: ChatStore(folder),
+          updates: Updates(settings: settings),
           initialKey: key,
         ),
       );

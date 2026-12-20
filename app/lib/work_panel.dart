@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,33 @@ import 'package:smolflock/smolflock.dart';
 
 import 'flock_bird.dart';
 import 'work.dart';
+
+/// Whether this device can save text to a file, such as the results of
+/// Work or a chat. Only a computer can: `file_selector` has no save
+/// dialog on Android.
+bool get canSaveToFile =>
+    Platform.isLinux || Platform.isMacOS || Platform.isWindows;
+
+/// Asks where to save [text] and writes it there. Returns false, and
+/// writes nothing, if the dialog is cancelled.
+Future<bool> saveTextFile(
+  String text, {
+  String suggestedName = 'smolflock-results.txt',
+  List<String> extensions = const ['txt'],
+  Future<FileSaveLocation?> Function()? chooseLocation,
+}) async {
+  final location =
+      await (chooseLocation ??
+          () => getSaveLocation(
+            acceptedTypeGroups: [
+              XTypeGroup(label: 'Text', extensions: extensions),
+            ],
+            suggestedName: suggestedName,
+          ))();
+  if (location == null) return false;
+  await File(location.path).writeAsString(text);
+  return true;
+}
 
 /// Choose a skill, add text or files, and watch the flock do it.
 class WorkPanel extends StatefulWidget {
@@ -26,12 +54,15 @@ class _WorkPanelState extends State<WorkPanel> {
   static const _looks = {
     'summarize': (Icons.short_text_rounded, 'Summarize'),
     'translate': (Icons.translate_rounded, 'Translate'),
+    'proofread': (Icons.spellcheck_rounded, 'Proofread'),
     'classify': (Icons.label_outline_rounded, 'Label'),
     'extract': (Icons.data_object_rounded, 'Extract'),
+    'simplify': (Icons.lightbulb_outline_rounded, 'Simplify'),
   };
   static const _questions = {
     'sentences': ('Longest summary, in sentences', ''),
     'to': ('Into which language?', 'French'),
+    'language': ('Which language is the text in?', 'English'),
     'labels': ('Which labels?', 'positive, negative, neutral'),
     'fields': ('What should it find?', 'name, city, email'),
   };
@@ -99,6 +130,8 @@ class _WorkPanelState extends State<WorkPanel> {
           label: 'Text',
           extensions: ['txt', 'md', 'csv', 'json', 'log'],
           mimeTypes: ['text/*', 'application/json'],
+          // An iPhone knows only these.
+          uniformTypeIdentifiers: ['public.text', 'public.json'],
         ),
       ],
     );
@@ -370,6 +403,25 @@ class _Results extends StatelessWidget {
           Expanded(
             child: Text(_summary, style: const TextStyle(color: Brand.mist)),
           ),
+          if (canSaveToFile)
+            TextButton.icon(
+              onPressed: () async {
+                try {
+                  if (!await saveTextFile(_all)) return;
+                } on FileSystemException catch (e) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Could not save: ${e.message}')),
+                  );
+                  return;
+                }
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(const SnackBar(content: Text('Saved')));
+              },
+              icon: const Icon(Icons.save_alt_rounded, size: 18),
+              label: const Text('Save'),
+            ),
           TextButton.icon(
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: _all));

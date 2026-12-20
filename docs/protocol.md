@@ -60,8 +60,8 @@ JSON objects. Unknown types are ignored.
 
 | Message | From | Fields |
 |---|---|---|
-| `hello` | asker, then worker | worker adds `id`, `name`, `engine`, `slots`, and since 0.2 `computer`, `chat` and `model_bytes` |
-| `job` | asker | `id`, `system`, `prompt`, `max_tokens`, `temperature`, `seed`, `lease_ms` |
+| `hello` | asker, then worker | worker adds `id`, `name`, `engine`, `slots`, since 0.2 `computer`, `chat` and `model_bytes`, and since 0.4 [`experts`](#experts) |
+| `job` | asker | `id`, `system`, `prompt`, `max_tokens`, `temperature`, `seed`, `lease_ms`, and since 0.4 `template_args` |
 | `chat` | asker | `id`, `messages` (each with `role` and `text`), `max_tokens`, `temperature`, `lease_ms` |
 | `text` | worker | `id`, `text`: the next piece of a chat answer |
 | `end` | worker | `id`: the chat answer is complete |
@@ -73,6 +73,22 @@ JSON objects. Unknown types are ignored.
 
 A worker does nothing for a connection before it has read a valid `hello`. Job
 ids are plain counters, so file names never leave the asker.
+
+### Experts
+
+A worker that knows what its model is good at says so in its `hello`:
+
+```json
+{"name": "qwen2.5-math", "description": "...", "abilities": {"math": 80},
+ "system": "...", "prompt": "{{task}}", "result": ["\\boxed{", "}"],
+ "languages": ["en", "zh"]}
+```
+
+The fields are those of [`expert.yaml`](experts.md). The asker fills in the prompt and
+sends an ordinary `job`, with `template_args` if the model needs values for its chat
+template. A device without `experts` counts as a general model. One whose experts are not
+general leaves out `chat`, so that nobody chats with a translator. At most 16 experts are
+read, and texts longer than 4,000 characters are ignored.
 
 ## Relay
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:smolflock/smolflock.dart';
 
+import 'abilities.dart';
 import 'flock_bird.dart';
 import 'lender.dart';
 import 'link.dart';
@@ -15,14 +16,18 @@ class DevicesScreen extends StatelessWidget {
     super.key,
     required this.link,
     required this.setup,
+    required this.version,
     required this.onAdd,
+    required this.onAbout,
   });
 
   final FlockLink link;
   final ModelSetup setup;
+  final String version;
 
   /// Shows the code for another device.
   final VoidCallback onAdd;
+  final VoidCallback onAbout;
 
   Lender get _lender => link.lender;
   String get _noun => _lender.phone.noun;
@@ -33,7 +38,13 @@ class DevicesScreen extends StatelessWidget {
     } else if (!link.model.isReady) {
       unawaited(setup.ask(context, noun: _noun));
     } else {
-      unawaited(_lender.start(link.flockKey, link.model.borrow));
+      unawaited(
+        _lender.start(
+          link.flockKey,
+          link.model.borrow,
+          experts: link.model.experts,
+        ),
+      );
     }
   }
 
@@ -61,6 +72,15 @@ class DevicesScreen extends StatelessWidget {
             textAlign: TextAlign.center,
             style: text.bodyLarge?.copyWith(color: Brand.mist),
           ),
+          if (_lender.isOn && !_lender.phone.worksInBackground) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Keep SmolFlock open. An iPhone pauses apps that are not on '
+              'screen.',
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(color: Brand.mist),
+            ),
+          ],
           if (problem != null) ...[const SizedBox(height: 16), Notice(problem)],
           const SizedBox(height: 24),
           if (_lender.isOn)
@@ -84,6 +104,13 @@ class DevicesScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _Others(link, onAdd: onAdd),
           const SizedBox(height: 12),
+          if (link.others.isNotEmpty) ...[
+            FlockAbilities(
+              team: link.team,
+              onMissing: () => unawaited(setup.ask(context, noun: _noun)),
+            ),
+            const SizedBox(height: 12),
+          ],
           _Internet(link),
           if (handheld) ...[
             const SizedBox(height: 12),
@@ -114,13 +141,27 @@ class DevicesScreen extends StatelessWidget {
                       '${status.battery}%',
                       status.charging ? 'charging' : 'battery',
                     ),
-                    _Fact('${status.celsius.round()}°C', 'temperature'),
+                    if (status.celsius case final celsius?)
+                      _Fact('${celsius.round()}°C', 'temperature'),
                     _Fact('${_lender.settings.jobsDone}', 'jobs so far'),
                   ],
                 ),
               ),
             ),
           ],
+          const SizedBox(height: 12),
+          BrandCard(
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 4,
+              ),
+              title: const Text('About SmolFlock'),
+              subtitle: Text('Version $version'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: onAbout,
+            ),
+          ),
         ],
       );
     },
@@ -160,8 +201,8 @@ class _Others extends StatelessWidget {
             title: Text(device.name),
             subtitle: Text(
               device is RemoteWorker && device.isRemote
-                  ? '${device.engineName} · over the internet'
-                  : device.engineName,
+                  ? '${device.modelName} · over the internet'
+                  : device.modelName,
             ),
           ),
         if (link.others.isEmpty && link.strangersNearby)

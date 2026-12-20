@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -15,6 +16,7 @@ import 'local_model.dart';
 import 'phone.dart';
 import 'phone_model.dart';
 import 'settings.dart';
+import 'updates.dart';
 import 'welcome_screen.dart';
 
 Future<void> main() async {
@@ -34,14 +36,22 @@ Future<void> main() async {
       settings: settings,
       initialKey: key,
       lender: Lender(
-        phone: Platform.isAndroid ? AndroidPhone() : Computer(),
+        phone: Platform.isAndroid
+            ? AndroidPhone()
+            : Platform.isIOS
+            ? IPhone()
+            : Computer(),
         settings: settings,
       ),
       model: LocalModel(
         settings: settings,
-        store: ModelStore(Directory(p.join(folder.path, 'models'))),
+        store: ModelStore(
+          Directory(p.join(folder.path, 'models')),
+          models: await loadModels(),
+        ),
       ),
       chats: ChatStore(Directory(p.join(folder.path, 'chats'))),
+      updates: Updates(settings: settings)..start(),
     ),
   );
 }
@@ -53,6 +63,7 @@ class SmolFlockApp extends StatefulWidget {
     required this.lender,
     required this.model,
     required this.chats,
+    required this.updates,
     this.initialKey,
   });
 
@@ -60,6 +71,7 @@ class SmolFlockApp extends StatefulWidget {
   final Lender lender;
   final LocalModel model;
   final ChatStore chats;
+  final Updates updates;
   final FlockKey? initialKey;
 
   @override
@@ -87,12 +99,16 @@ class _SmolFlockAppState extends State<SmolFlockApp> {
     title: 'SmolFlock',
     debugShowCheckedModeBanner: false,
     theme: _theme(),
+    scrollBehavior: const _Scrolling(),
     builder: (context, child) => AnnotatedRegion(
       value: SystemUiOverlayStyle.light.copyWith(
         systemNavigationBarColor: Colors.transparent,
         statusBarColor: Colors.transparent,
       ),
-      child: DecoratedBox(decoration: Brand.background, child: child),
+      child: DecoratedBox(
+        decoration: Brand.background,
+        child: _ClosesKeyboard(child: child!),
+      ),
     ),
     home: switch (_key) {
       null => WelcomeScreen(phone: widget.lender.phone, onJoin: _join),
@@ -103,10 +119,41 @@ class _SmolFlockAppState extends State<SmolFlockApp> {
         lender: widget.lender,
         model: widget.model,
         chats: widget.chats,
+        updates: widget.updates,
         onLeave: _leave,
       ),
     },
   );
+}
+
+/// An iPhone has no Back button to close the keyboard. There, a tap next to the
+/// text field does it, and so does scrolling.
+class _ClosesKeyboard extends StatelessWidget {
+  const _ClosesKeyboard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      defaultTargetPlatform != TargetPlatform.iOS
+      ? child
+      : GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          excludeFromSemantics: true,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: child,
+        );
+}
+
+class _Scrolling extends MaterialScrollBehavior {
+  const _Scrolling();
+
+  @override
+  ScrollViewKeyboardDismissBehavior getKeyboardDismissBehavior(
+    BuildContext context,
+  ) => defaultTargetPlatform == TargetPlatform.iOS
+      ? ScrollViewKeyboardDismissBehavior.onDrag
+      : super.getKeyboardDismissBehavior(context);
 }
 
 ThemeData _theme() {

@@ -102,6 +102,8 @@ void main() {
           text = '';
         case ChatText(text: final piece):
           text += piece;
+        case _:
+          break;
       }
     }
     return (text, tried);

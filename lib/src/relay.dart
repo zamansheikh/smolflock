@@ -128,7 +128,12 @@ class RelayClient {
   /// Opens a connection to the device with [device] as its id.
   BytePipe dial(String device) {
     final stream = newDeviceId();
-    final pipe = _streams[(device, stream)] = _RelayPipe(this, device, stream);
+    final pipe = _streams[(device, stream)] = _RelayPipe(
+      this,
+      device,
+      stream,
+      isDialed: true,
+    );
     _send(RelayFrame.open, device, stream);
     return pipe;
   }
@@ -197,6 +202,12 @@ class RelayClient {
       try {
         if (jsonDecode(message) case {'serving': final List<Object?> ids}) {
           serving = {...ids.whereType<String>()}..remove(id);
+          // A device that lost its connection cannot say goodbye.
+          for (final pipe in [..._streams.values]) {
+            if (!pipe.isDialed || serving.contains(pipe.device)) continue;
+            _streams.remove((pipe.device, pipe.stream));
+            pipe._ended();
+          }
           _changes.add(null);
         }
       } on FormatException {
@@ -229,11 +240,15 @@ class RelayClient {
 }
 
 class _RelayPipe implements BytePipe {
-  _RelayPipe(this.client, this.device, this.stream);
+  _RelayPipe(this.client, this.device, this.stream, {this.isDialed = false});
 
   final RelayClient client;
   final String device;
   final String stream;
+
+  /// Whether we asked for this connection, so the other device has to be one
+  /// that accepts work.
+  final bool isDialed;
   final _incoming = StreamController<Uint8List>();
   bool _closed = false;
 

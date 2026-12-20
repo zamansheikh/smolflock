@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:smolflock/smolflock.dart';
 
+import 'about_screen.dart';
 import 'chat.dart';
 import 'chat_screen.dart';
 import 'devices_screen.dart';
@@ -11,6 +12,8 @@ import 'lender.dart';
 import 'link.dart';
 import 'local_model.dart';
 import 'model_setup.dart';
+import 'update_view.dart';
+import 'updates.dart';
 import 'widgets.dart';
 import 'work.dart';
 import 'work_panel.dart';
@@ -23,6 +26,7 @@ class HomeScreen extends StatefulWidget {
     required this.lender,
     required this.model,
     required this.chats,
+    required this.updates,
     required this.onLeave,
   });
 
@@ -30,6 +34,7 @@ class HomeScreen extends StatefulWidget {
   final Lender lender;
   final LocalModel model;
   final ChatStore chats;
+  final Updates updates;
   final VoidCallback onLeave;
 
   @override
@@ -53,14 +58,13 @@ class _HomeScreenState extends State<HomeScreen> {
   late final _chat = FlockChat(
     store: widget.chats,
     settings: widget.lender.settings,
-    partners: () => _link.partners,
+    team: () => _link.team,
+    teamChanges: () => _link.teamChanges,
   );
   late final _setup = ModelSetup(
     widget.model,
-    beforeChange: () async {
-      _chat.stop();
-      await widget.lender.stop();
-    },
+    beforeChange: _stopWork,
+    others: () => _link.others,
   );
   late final AppLifecycleListener _lifecycle;
   int _tab = 0;
@@ -70,8 +74,16 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     unawaited(_link.open());
     _lifecycle = AppLifecycleListener(
-      onHide: () => unawaited(_link.hearOthers(on: false)),
-      onShow: () => unawaited(_link.hearOthers(on: true)),
+      onHide: () {
+        unawaited(_link.hearOthers(on: false));
+        // An app may not use the graphics chip once it is out of sight.
+        if (!widget.lender.phone.worksInBackground) _chat.stop();
+        widget.lender.pause();
+      },
+      onShow: () {
+        unawaited(_link.hearOthers(on: true));
+        unawaited(widget.lender.resume());
+      },
     );
   }
 
@@ -84,6 +96,19 @@ class _HomeScreenState extends State<HomeScreen> {
     unawaited(_link.close().whenComplete(_link.dispose));
     super.dispose();
   }
+
+  Future<void> _stopWork() async {
+    _chat.stop();
+    await widget.lender.stop();
+  }
+
+  void _showAbout() => unawaited(
+    AboutScreen.open(
+      context,
+      updates: widget.updates,
+      models: widget.model.store.models,
+    ),
+  );
 
   void _showCode() => unawaited(
     showModalBottomSheet<void>(
@@ -123,20 +148,40 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final wide = box.maxWidth >= 720;
-      final pages = IndexedStack(
+      final tabs = IndexedStack(
         index: _tab,
         children: [
           ChatScreen(chat: _chat, link: _link, setup: _setup),
           _page('Work', WorkPanel(work: _work, onNoDevice: () => _go(2)), 720),
           _page(
             'Devices',
-            DevicesScreen(link: _link, setup: _setup, onAdd: _showCode),
+            DevicesScreen(
+              link: _link,
+              setup: _setup,
+              version: widget.updates.version,
+              onAdd: _showCode,
+              onAbout: _showAbout,
+            ),
             520,
             menu: true,
           ),
         ],
       );
+      final pages = Column(
+        children: [
+          UpdateBanner(widget.updates, prepare: _stopWork),
+          Expanded(child: tabs),
+        ],
+      );
       return Scaffold(
+        // Swiping it open would get in the way on the other pages.
+        drawer: _tab == 0
+            ? ChatDrawer(
+                _chat,
+                version: widget.updates.version,
+                onAbout: _showAbout,
+              )
+            : null,
         body: SafeArea(
           child: wide
               ? Row(
@@ -148,6 +193,25 @@ class _HomeScreenState extends State<HomeScreen> {
                       leading: const Padding(
                         padding: EdgeInsets.fromLTRB(0, 12, 0, 20),
                         child: FlockBird(size: 34),
+                      ),
+                      trailing: Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: TextButton(
+                          onPressed: _showAbout,
+                          style: TextButton.styleFrom(
+                            foregroundColor: Brand.mist,
+                          ),
+                          child: Column(
+                            children: [
+                              const Icon(Icons.info_outline_rounded, size: 20),
+                              const SizedBox(height: 4),
+                              Text(
+                                widget.updates.version,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                       selectedIndex: _tab,
                       onDestinationSelected: _go,

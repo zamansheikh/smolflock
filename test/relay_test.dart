@@ -92,6 +92,24 @@ void main() {
     expect(flock.relay!.serving, isEmpty);
   });
 
+  test('a device that vanishes without a word disappears too', () async {
+    final connection = client();
+    final server = WorkerServer(
+      key: key,
+      engine: SimulatedEngine(),
+      name: 'home',
+      announce: false,
+      relay: connection,
+    );
+    cleanUp.add(server.stop);
+    await server.start();
+    final flock = await ask();
+    await flock.waitForWorkers(1, const Duration(seconds: 5));
+    await connection.close();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(flock.workers, isEmpty);
+  });
+
   test('flocks do not see each other', () async {
     final other = await FlockKey.generate();
     expect(other.room, isNot(key.room));

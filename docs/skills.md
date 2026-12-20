@@ -36,6 +36,7 @@ smolflock run classify reviews.txt --skills my-skills --param labels="good, bad"
 | `name`, `description` | required | Name: a-z, 0-9 and dashes |
 | `prompt` | required | Must contain `{{input}}` |
 | `system` | empty | General instructions for the model |
+| `ability` | `general` | Which [expert](experts.md) should do it, such as `translate` |
 | `params` | none | Values the user can set, used as `{{name}}` |
 | `split` | `none` | `none`, `lines`, `paragraphs` or `words` |
 | `max_words` | 600 | Size of a piece for `split: words` |

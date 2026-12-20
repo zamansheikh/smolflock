@@ -8,24 +8,105 @@ import 'package:smolflock/smolflock.dart';
 
 import 'settings.dart';
 
+/// The part of one expert in an answer.
+class ChatStep {
+  ChatStep({
+    required this.ability,
+    this.to,
+    this.device,
+    this.text,
+    this.result,
+    this.problem,
+  });
+
+  /// Such as `math`.
+  final String ability;
+
+  /// The language of a translation.
+  final String? to;
+
+  /// Who does it, as soon as somebody has started.
+  String? device;
+
+  /// What came out, when it is done.
+  String? text;
+
+  /// Only the result, if [text] also has the way to it.
+  String? result;
+
+  /// Why it may be wrong.
+  String? problem;
+
+  bool get isDone => text != null;
+
+  Map<String, Object?> toJson() => {
+    'ability': ability,
+    'to': ?to,
+    'device': ?device,
+    'text': ?text,
+    'result': ?result,
+    'problem': ?problem,
+  };
+
+  static ChatStep? fromJson(Object? json) => switch (json) {
+    {'ability': final String ability} && final Map<String, Object?> map =>
+      ChatStep(
+        ability: ability,
+        to: map['to'] as String?,
+        device: map['device'] as String?,
+        text: map['text'] as String?,
+        result: map['result'] as String?,
+        problem: map['problem'] as String?,
+      ),
+    _ => null,
+  };
+}
+
 /// One message as it is shown and kept.
 class ChatTurn {
-  ChatTurn(this.role, this.text, {this.device, this.problem});
+  ChatTurn(
+    this.role,
+    this.text, {
+    this.device,
+    this.model,
+    this.problem,
+    this.search,
+    this.sources = const [],
+    this.steps = const [],
+  });
 
   final ChatRole role;
   String text;
 
-  /// Who wrote the answer.
+  /// Who wrote the answer, and with which model.
   String? device;
+  String? model;
 
   /// Why there is no complete answer.
   String? problem;
+
+  /// What was searched for on the web, and what was found.
+  String? search;
+  List<({String title, String url})> sources;
+
+  /// Who did what, if several experts worked on it.
+  List<ChatStep> steps;
+
+  /// Who splits the question into steps right now. Not kept.
+  String? planner;
 
   Map<String, Object?> toJson() => {
     'role': role.name,
     'text': text,
     'device': ?device,
+    'model': ?model,
     'problem': ?problem,
+    'search': ?search,
+    if (sources.isNotEmpty)
+      'sources': [
+        for (final s in sources) {'title': s.title, 'url': s.url},
+      ],
+    if (steps.isNotEmpty) 'steps': [for (final s in steps) s.toJson()],
   };
 
   static ChatTurn fromJson(Object? json) {
@@ -35,20 +116,45 @@ class ChatTurn {
       message.role,
       message.text,
       device: map['device'] as String?,
+      model: map['model'] as String?,
       problem: map['problem'] as String?,
+      search: map['search'] as String?,
+      sources: [
+        if (map['sources'] case final List<Object?> sources)
+          for (final source in sources)
+            if (source case {
+              'title': final String title,
+              'url': final String url,
+            })
+              (title: title, url: url),
+      ],
+      steps: [
+        if (map['steps'] case final List<Object?> steps)
+          for (final step in steps) ?ChatStep.fromJson(step),
+      ],
     );
   }
 }
 
 class Conversation {
-  Conversation({required this.id, required this.updated, List<ChatTurn>? turns})
-    : turns = turns ?? [];
+  Conversation({
+    required this.id,
+    required this.updated,
+    this.name,
+    List<ChatTurn>? turns,
+  }) : turns = turns ?? [];
 
   final String id;
   DateTime updated;
   final List<ChatTurn> turns;
 
+  /// The name the user gave this chat, if any. Without one, the first
+  /// question is the name.
+  String? name;
+
   String get title {
+    final name = this.name?.trim();
+    if (name != null && name.isNotEmpty) return name;
     final first = turns
         .where((t) => t.role == ChatRole.user)
         .firstOrNull
@@ -56,6 +162,39 @@ class Conversation {
         .trim()
         .replaceAll(RegExp(r'\s+'), ' ');
     return first == null || first.isEmpty ? 'New chat' : first;
+  }
+
+  /// The whole chat as Markdown, to save to a file or send to somebody:
+  /// the title, then every message with who wrote it. Sources an answer
+  /// used are listed under it.
+  String asMarkdown() {
+    final out = StringBuffer('# ${title.replaceAll(RegExp(r'\s+'), ' ')}\n');
+    for (final turn in turns) {
+      if (turn.role == ChatRole.system) continue;
+      out.write(
+        '\n**${turn.role == ChatRole.user ? 'You' : 'SmolFlock'}**\n\n',
+      );
+      if (turn.text.trim().isNotEmpty) out.write('${turn.text.trim()}\n');
+      if (turn.problem case final problem? when turn.text.trim().isEmpty) {
+        out.write('_${problem}_\n');
+      }
+      if (turn.sources.isNotEmpty) {
+        out.write('\nSources:\n');
+        for (final source in turn.sources) {
+          out.write('- [${source.title}](${source.url})\n');
+        }
+      }
+    }
+    return out.toString();
+  }
+
+  /// Whether [query] is in the title or in any message, ignoring case.
+  /// An empty query matches every chat.
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return title.toLowerCase().contains(q) ||
+        turns.any((t) => t.text.toLowerCase().contains(q));
   }
 }
 
@@ -74,14 +213,21 @@ class ChatStore {
     for (final file in folder.listSync().whereType<File>()) {
       if (p.extension(file.path) != '.json') continue;
       try {
-        if (jsonDecode(file.readAsStringSync()) case {
-          'updated': final String updated,
-          'turns': final List<Object?> turns,
-        }) {
+        if (jsonDecode(file.readAsStringSync())
+            case {
+                  'updated': final String updated,
+                  'turns': final List<Object?> turns,
+                } &&
+                final Map<String, Object?> map) {
           all.add(
             Conversation(
               id: p.basenameWithoutExtension(file.path),
               updated: DateTime.parse(updated),
+              // Chats saved before renaming have no name.
+              name: switch (map['name']) {
+                final String name when name.trim().isNotEmpty => name,
+                _ => null,
+              },
               turns: [for (final turn in turns) ChatTurn.fromJson(turn)],
             ),
           );
@@ -102,6 +248,7 @@ class ChatStore {
       ..writeAsStringSync(
         jsonEncode({
           'updated': chat.updated.toIso8601String(),
+          'name': ?chat.name,
           'turns': [for (final turn in chat.turns) turn.toJson()],
         }),
         flush: true,
@@ -120,19 +267,40 @@ class FlockChat extends ChangeNotifier {
   FlockChat({
     required this.store,
     required this.settings,
-    required this.partners,
-  }) : history = store.load();
+    required this.team,
+    this.teamChanges,
+    Wikipedia? wikipedia,
+  }) : history = store.load(),
+       _wikipedia = wikipedia ?? Wikipedia();
 
   final ChatStore store;
   final Settings settings;
 
-  /// Who can answer right now, the strongest first.
-  final List<Worker> Function() partners;
+  /// Every device that can help right now, experts too.
+  final List<Worker> Function() team;
 
+  /// Fires when [team] may have changed.
+  final Stream<void> Function()? teamChanges;
+
+  /// Whether devices here are good at different things.
+  bool get hasExperts => team().any((w) => !w.isGeneral);
+
+  /// Who can answer alone, the strongest first.
+  List<Worker> partners() => byStrength(team());
+
+  final Wikipedia _wikipedia;
   final List<Conversation> history;
   Conversation _current = _newChat();
   StreamSubscription<ChatEvent>? _writing;
   Completer<void>? _answered;
+  Completer<bool>? _permission;
+
+  /// What the model wants to search for, while it waits for the permission.
+  String? get wantsToSearch => _wantsToSearch;
+  String? _wantsToSearch;
+
+  /// Whether a device here has a model that can decide when to search.
+  bool get canSearch => partners().any(canDecide);
 
   Conversation get current => _current;
   bool get isWriting => _writing != null;
@@ -160,6 +328,23 @@ class FlockChat extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Answers the question whether the chat may use the web, or changes it later.
+  void allowWeb(bool value) {
+    settings.webSearch = value;
+    final permission = _permission;
+    _permission = null;
+    _wantsToSearch = null;
+    permission?.complete(value);
+    notifyListeners();
+  }
+
+  Future<bool> _mayISearch(String query) {
+    if (settings.webSearch case final decided?) return Future.value(decided);
+    _wantsToSearch = query;
+    notifyListeners();
+    return (_permission = Completer()).future;
+  }
+
   void startNew() {
     stop();
     _current = _newChat();
@@ -178,6 +363,28 @@ class FlockChat extends ChangeNotifier {
     store.delete(chat.id);
     notifyListeners();
   }
+
+  /// Gives [chat] a new name. An empty name brings back the first question.
+  /// Renaming does not make the chat the latest one.
+  void rename(Conversation chat, String name) {
+    final trimmed = name.trim();
+    chat.name = trimmed.isEmpty ? null : trimmed;
+    store.save(chat);
+    notifyListeners();
+  }
+
+  /// The answer of one device, with a look at the web if it needs one.
+  Stream<ChatEvent> _askOne(List<ChatMessage> messages) =>
+      settings.webSearch == false
+      ? askFlock(
+          ChatRequest([
+            // The time is new for every question.
+            ChatMessage(ChatRole.system, chatInstructions()),
+            ...messages,
+          ]),
+          order,
+        )
+      : askWithWeb(messages, order, _wikipedia, allow: _mayISearch);
 
   /// Asks [text] and completes when the answer is finished or stopped.
   Future<void> send(String text) async {
@@ -205,24 +412,45 @@ class FlockChat extends ChangeNotifier {
 
   Future<void> _answer() {
     final chat = _current;
-    final request = ChatRequest([
-      const ChatMessage(ChatRole.system, chatInstructions),
+    final messages = [
       for (final turn in chat.turns)
         if (turn.text.isNotEmpty) ChatMessage(turn.role, turn.text),
-    ]);
+    ];
+    // Whoever chooses a device wants its answer, not that of a team.
+    final events = order.any((w) => w.name == settings.chatDevice)
+        ? _askOne(messages)
+        : askWithTeam(
+            messages,
+            scheduler: Scheduler(
+              workers: team,
+              changes: teamChanges?.call() ?? const Stream.empty(),
+            ),
+            alone: () => _askOne(messages),
+          );
     final turn = ChatTurn(ChatRole.assistant, '');
     chat.turns.add(turn);
     _save(chat);
     final answered = _answered = Completer<void>();
-    _writing = askFlock(request, order).listen(
+    _writing = events.listen(
       (event) {
         switch (event) {
           case ChatStarted(:final worker):
             turn
               ..device = worker.name
-              ..text = '';
+              ..model = worker.modelName
+              ..text = ''
+              ..planner = null
+              ..steps = const [];
           case ChatText(:final text):
             turn.text += text;
+          case ChatSearching(:final query):
+            turn.search = query;
+          case ChatSources(:final sources):
+            turn.sources = [
+              for (final s in sources) (title: s.title, url: '${s.url}'),
+            ];
+          case ChatTeam(:final event):
+            _onTeam(turn, event);
         }
         notifyListeners();
       },
@@ -237,12 +465,55 @@ class FlockChat extends ChangeNotifier {
     return answered.future;
   }
 
+  void _onTeam(ChatTurn turn, TeamEvent event) {
+    switch (event) {
+      case TeamPlanning(:final device):
+        turn.planner = device;
+      case TeamPlanned(:final steps):
+        turn
+          ..planner = null
+          ..steps = [
+            for (final step in steps)
+              ChatStep(ability: step.ability, to: step.to),
+          ];
+      case TeamStepStarted(:final number, :final device):
+        turn.steps[number - 1].device = device;
+        final models = {
+          for (final step in turn.steps)
+            for (final worker in team())
+              if (worker.name == step.device) worker.modelName,
+        };
+        turn.model = models.join(', ');
+      case TeamStepDone(:final number, :final result):
+        turn.steps[number - 1]
+          ..device = result.job.worker
+          ..text = result.text
+          ..result = result.result
+          ..problem = result.job.outcome == Outcome.passed
+              ? null
+              : result.job.problems.join('; ');
+        // What the next question and the copy button see.
+        turn.text = [
+          for (final step in turn.steps)
+            if (step.text case final text? when text.isNotEmpty) text,
+        ].join('\n\n');
+      case TeamNote():
+        break;
+    }
+  }
+
   void _finish() {
     if (_writing == null) return;
     _writing = null;
+    _wantsToSearch = null;
+    // Without an answer nothing is sent.
+    _permission?.complete(false);
+    _permission = null;
     final last = _current.turns.lastOrNull;
     if (last != null && last.role == ChatRole.assistant) {
-      last.text = last.text.trim();
+      last
+        ..text = last.text.trim()
+        ..planner = null;
       if (last.text.isEmpty) last.problem ??= 'Stopped.';
     }
     _save(_current);

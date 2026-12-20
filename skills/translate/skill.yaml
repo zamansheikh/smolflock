@@ -1,5 +1,6 @@
 name: translate
 description: Translate text paragraph by paragraph.
+ability: translate
 
 system: You are a careful translator. Keep names, numbers and formatting.
 prompt: |

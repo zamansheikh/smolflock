@@ -60,3 +60,11 @@ Name: "{autodesktop}\SmolFlock"; Filename: "{app}\SmolFlock.exe"; Tasks: desktop
 
 [Run]
 Filename: "{app}\SmolFlock.exe"; Description: "{cm:LaunchProgram,SmolFlock}"; Flags: nowait postinstall skipifsilent
+; The app updates itself with /SILENT /UPDATE=1, and the user expects it back.
+Filename: "{app}\SmolFlock.exe"; Flags: nowait runasoriginaluser; Check: IsUpdate
+
+[Code]
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;

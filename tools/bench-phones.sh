@@ -209,6 +209,11 @@ for count in "${COUNT_LIST[@]}"; do
         STATUS=1
         printf 'bench-phones: run failed with exit code %s (see %s)\n' "$RC" "$LOG" >&2
       fi
+      # A phone that was not found would make more phones look useless.
+      FOUND=$(sed -n 's/^Devices: //p' "$LOG" | head -n 1)
+      FOUND_COUNT=$(printf '%s' "$FOUND" | awk -F', ' '{print NF}')
+      [ "${FOUND_COUNT:-0}" -eq "$count" ] \
+        || die "expected $count phone(s), but the run used: ${FOUND:-none}. Lend them all and start again with --counts (see $LOG)"
       JOBS=$(grep -Eo '[0-9]+ jobs in [0-9.]+ s' "$LOG" | head -n 1 | awk '{print $1}' || true)
       ELAPSED=$(grep -Eo '[0-9]+ jobs in [0-9.]+ s' "$LOG" | head -n 1 | awk '{print $4}' || true)
       PASSED=$(grep -Eo '[0-9]+ passed' "$LOG" | head -n 1 | awk '{print $1}' || true)

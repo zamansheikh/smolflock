@@ -73,9 +73,9 @@ class FlockLink extends ChangeNotifier {
       if (device.id != lender.id) device,
   ];
 
-  /// Everyone to chat with, the strongest first. This device takes part as soon
-  /// as it has a model, lent or not.
-  List<Worker> get partners => byStrength([
+  /// Everyone who can help with a chat. This device takes part as soon as it has
+  /// a model, lent or not.
+  List<Worker> get team => [
     ...others,
     if (model.isReady)
       LocalChatWorker(
@@ -83,7 +83,10 @@ class FlockLink extends ChangeNotifier {
         name: 'This ${lender.phone.noun}',
         isComputer: !lender.phone.isHandheld,
       ),
-  ]);
+  ];
+
+  /// Fires when [team] may have changed.
+  Stream<void> get teamChanges => _flock?.changes ?? const Stream.empty();
 
   /// Starts to look for devices.
   Future<void> open() async {
