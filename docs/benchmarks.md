@@ -56,6 +56,54 @@ smolflock run summarize texts/*.txt --param sentences=2 --out results.jsonl \
 
 The first `run` uses only the phone. The second uses the Mac as well.
 
+## Several similar phones
+
+Not measured yet. This is the run
+[issue #13](https://github.com/zamansheikh/smolflock/issues/13) asks for: the
+flock is expected to pay off with several similar devices and no fast computer
+in between. Nobody has measured that yet, so there are no numbers here, only
+the run to do and an empty table waiting for them.
+
+**You need** two or more phones of similar speed, each lent with the same
+model, and a computer with the `smolflock` command. The computer only hands
+out the work and does not need a model.
+
+1. Lend each phone with the same model.
+2. Run the same 40 or more texts three times with one phone, then with two,
+   and so on:
+
+   ```bash
+   smolflock run summarize texts/*.txt --param sentences=2 --out results.jsonl
+   ```
+
+3. Let the phones cool down between runs. They get slower when they are warm.
+4. Note the battery level of each phone before and after each count, and
+   whether it was charging.
+
+[`tools/bench-phones.sh`](../tools/bench-phones.sh) does the asking, the
+cooling down and the bookkeeping: it stops and asks you to lend the next
+phone, asks for the battery levels, runs each count three times by default,
+and saves every full report plus `summary.jsonl` and a markdown table. If a run
+used more or fewer phones than it should, the script stops and says so.
+
+```bash
+tools/bench-phones.sh \
+  --phones "Pixel 6, Pixel 6" \
+  --model "Qwen3.5 0.8B Q4_K_M" \
+  --texts 'texts/*.txt'
+# Add --dry-run to see the commands first. --help explains every option.
+```
+
+| Phones | Time for the workload (every run) | Median | Battery before -> after |
+|---|---|---|---|
+| 1 | not measured yet | | |
+| 2 | not measured yet | | |
+
+When you post your run on the issue, include the phones, the model and its
+quantization, the command you ran, every full report (not just the median),
+and the battery levels. Results where more phones do not help are just as
+useful.
+
 ## Looking things up
 
 **December 2026.** Chat with the web allowed. The models ran in `llama-server` on a Mac
