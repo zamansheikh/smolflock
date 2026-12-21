@@ -11,6 +11,7 @@ import 'package:smolflock/smolflock.dart';
 import 'chat.dart';
 import 'flock_bird.dart';
 import 'home_screen.dart';
+import 'l10n/app_localizations.dart';
 import 'lender.dart';
 import 'local_model.dart';
 import 'phone.dart';
@@ -97,6 +98,9 @@ class _SmolFlockAppState extends State<SmolFlockApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'SmolFlock',
+    // The language of the device, where there is a translation.
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     debugShowCheckedModeBanner: false,
     theme: _theme(),
     scrollBehavior: const _Scrolling(),

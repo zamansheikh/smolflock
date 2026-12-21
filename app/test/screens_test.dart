@@ -81,6 +81,20 @@ void main() {
     expect(settings.joinCode, key.joinCode);
   });
 
+  testWidgets('the app speaks the language of the device', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('bn', 'BD')];
+    await open(tester, joined: false);
+    expect(find.text('শুরু করুন'), findsOneWidget);
+    expect(find.textContaining('ইন্টারনেট ছাড়াই এই ফোনে'), findsOneWidget);
+    expect(find.text('Start'), findsNothing);
+  });
+
+  testWidgets('a language without a translation gets English', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('sw')];
+    await open(tester, joined: false);
+    expect(find.text('Start'), findsOneWidget);
+  });
+
   testWidgets('a new user starts without any other device', (tester) async {
     await open(tester, joined: false);
     await tester.scrollUntilVisible(find.text('Start'), 100);

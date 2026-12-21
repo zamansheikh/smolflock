@@ -12,8 +12,11 @@ dependencies:
   file_selector: ^1.1.0
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_markdown_plus: ^1.1.0
   # Native libraries are tied to the exact version, so upgrades are deliberate.
+  intl: any
   llamadart: 0.28.0
   llamadart_llama_cpp_flutter: 0.28.0
   material_ui: ^1.1.0
@@ -44,6 +47,8 @@ hooks:
 
 flutter:
   uses-material-design: true
+  # The texts of the app are in lib/l10n, one file per language.
+  generate: true
   fonts:
     - family: Plus Jakarta Sans
       fonts:

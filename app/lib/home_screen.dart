@@ -8,6 +8,7 @@ import 'chat.dart';
 import 'chat_screen.dart';
 import 'devices_screen.dart';
 import 'flock_bird.dart';
+import 'l10n/app_localizations.dart';
 import 'lender.dart';
 import 'link.dart';
 import 'local_model.dart';
@@ -42,10 +43,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _tabs = [
-    (Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'Chat'),
-    (Icons.checklist_rounded, Icons.checklist_rounded, 'Work'),
-    (Icons.devices_rounded, Icons.devices_rounded, 'Devices'),
+  List<(IconData, IconData, String)> _tabs(AppLocalizations l) => [
+    (Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, l.chat),
+    (Icons.checklist_rounded, Icons.checklist_rounded, l.work),
+    (Icons.devices_rounded, Icons.devices_rounded, l.devices),
   ];
 
   late final _link = FlockLink(
@@ -124,19 +125,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Join another flock?'),
-        content: Text(
-          'This $noun leaves its current flock first. Your chats and models '
-          'stay here.',
-        ),
+        title: Text(AppLocalizations.of(context).joinAnotherFlockQuestion),
+        content: Text(AppLocalizations.of(context).leavesFlock(noun)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Stay'),
+            child: Text(AppLocalizations.of(context).stay),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Leave'),
+            child: Text(AppLocalizations.of(context).leave),
           ),
         ],
       ),
@@ -147,14 +145,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
+      final l = AppLocalizations.of(context);
       final wide = box.maxWidth >= 720;
       final tabs = IndexedStack(
         index: _tab,
         children: [
           ChatScreen(chat: _chat, link: _link, setup: _setup),
-          _page('Work', WorkPanel(work: _work, onNoDevice: () => _go(2)), 720),
+          _page(l.work, WorkPanel(work: _work, onNoDevice: () => _go(2)), 720),
           _page(
-            'Devices',
+            l.devices,
             DevicesScreen(
               link: _link,
               setup: _setup,
@@ -216,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       selectedIndex: _tab,
                       onDestinationSelected: _go,
                       destinations: [
-                        for (final (icon, selected, label) in _tabs)
+                        for (final (icon, selected, label) in _tabs(l))
                           NavigationRailDestination(
                             icon: Icon(icon),
                             selectedIcon: Icon(selected, color: Brand.ink),
@@ -239,7 +238,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 selectedIndex: _tab,
                 onDestinationSelected: _go,
                 destinations: [
-                  for (final (icon, selected, label) in _tabs)
+                  for (final (icon, selected, label) in _tabs(l))
                     NavigationDestination(
                       icon: Icon(icon),
                       selectedIcon: Icon(selected, color: Brand.ink),
@@ -273,16 +272,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   if (menu)
                     PopupMenuButton<VoidCallback>(
-                      tooltip: 'More',
+                      tooltip: AppLocalizations.of(context).more,
                       onSelected: (action) => action(),
                       itemBuilder: (_) => [
                         PopupMenuItem(
                           value: _showCode,
-                          child: const Text('Show the join code'),
+                          child: Text(
+                            AppLocalizations.of(context).showJoinCode,
+                          ),
                         ),
                         PopupMenuItem(
                           value: _confirmLeave,
-                          child: const Text('Join another flock'),
+                          child: Text(
+                            AppLocalizations.of(context).joinAnotherFlock,
+                          ),
                         ),
                       ],
                     ),

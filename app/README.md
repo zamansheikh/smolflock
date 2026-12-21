@@ -58,6 +58,17 @@ packaging/android/build_apk.sh           # with the release key
 
 [docs/releasing.md](../docs/releasing.md) explains how a release is made.
 
+## Translate the app
+
+The texts are in [`lib/l10n`](lib/l10n), one `.arb` file per language, and the app speaks
+the language of the device when there is a file for it. English and Bengali are there so
+far, for the first screen and the main menus; the other screens still have their texts
+in the code ([#5](https://github.com/zamansheikh/smolflock/issues/5)).
+
+To add a language, copy `app_en.arb` to `app_<code>.arb`, for example `app_es.arb`, and
+translate the values, not the names. `flutter gen-l10n` checks it, and `flutter run`
+shows it on a device in that language.
+
 ## Add a model
 
 The list comes from the `expert.yaml` files in [`experts/`](../experts).

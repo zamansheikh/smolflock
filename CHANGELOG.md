@@ -14,6 +14,8 @@
 - On a computer, **drag files into Work** instead of choosing them.
 - **PDF files in Work**: their text is read on the device. A scanned PDF gets a clear message.
 - **A calculator in the chat**: sums are worked out exactly, and the answer shows how.
+- The app can be translated. The first screen and the main menus speak Bengali when the
+  device does.
 - **An iPhone app**, for now only for people who build it themselves. It lends the phone
   while the app is open.
 

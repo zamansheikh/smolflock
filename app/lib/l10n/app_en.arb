@@ -1,0 +1,40 @@
+{
+  "@@locale": "en",
+  "welcomeTitle": "Your own AI.\nFree and private.",
+  "welcomeLead": "Chat on this {noun, select, phone{phone} computer{computer} other{device}}, even without internet. Add your other phones and computers, and they help each other. Everything stays on devices you own.",
+  "@welcomeLead": {
+    "description": "First screen. noun is phone or computer.",
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "start": "Start",
+  "joinMyDevices": "Join my other devices",
+  "typeAJoinCode": "Type a join code",
+  "cameraNotAllowed": "SmolFlock may not use the camera. Allow it in the phone's settings, or go back and type the code.",
+  "cameraMissing": "The camera is not available. Go back and type the code.",
+  "notOurCode": "That is not a SmolFlock code. On your other device, choose \"Add another device\".",
+  "scanHint": "On your other device, choose \"Add another device\" and point the camera at the code.",
+  "typeTheJoinCode": "Type the join code",
+  "cancel": "Cancel",
+  "join": "Join",
+  "chat": "Chat",
+  "work": "Work",
+  "devices": "Devices",
+  "more": "More",
+  "showJoinCode": "Show the join code",
+  "joinAnotherFlock": "Join another flock",
+  "joinAnotherFlockQuestion": "Join another flock?",
+  "leavesFlock": "This {noun, select, phone{phone} computer{computer} other{device}} leaves its current flock first. Your chats and models stay here.",
+  "@leavesFlock": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "stay": "Stay",
+  "leave": "Leave"
+}

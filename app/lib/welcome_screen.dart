@@ -6,6 +6,7 @@ import 'package:mobile_scanner/mobile_scanner.dart' hide Phone;
 import 'package:smolflock/smolflock.dart';
 
 import 'flock_bird.dart';
+import 'l10n/app_localizations.dart';
 import 'phone.dart';
 
 /// Shown until this phone is in a flock.
@@ -36,6 +37,7 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
     final handheld = phone.isHandheld;
     return Scaffold(
       body: SafeArea(
@@ -59,7 +61,7 @@ class WelcomeScreen extends StatelessWidget {
                         const FlockBird(size: 132),
                         const SizedBox(height: 36),
                         Text(
-                          'Your own AI.\nFree and private.',
+                          l.welcomeTitle,
                           style: text.headlineLarge?.copyWith(
                             fontWeight: FontWeight.w800,
                             height: 1.15,
@@ -67,9 +69,7 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Chat on this ${phone.noun}, even without internet. '
-                          'Add your other phones and computers, and they help '
-                          'each other. Everything stays on devices you own.',
+                          l.welcomeLead(phone.noun),
                           style: text.bodyLarge?.copyWith(
                             color: Brand.mist,
                             height: 1.5,
@@ -83,19 +83,19 @@ class WelcomeScreen extends StatelessWidget {
                         children: [
                           FilledButton(
                             onPressed: _create,
-                            child: const Text('Start'),
+                            child: Text(l.start),
                           ),
                           const SizedBox(height: 12),
                           OutlinedButton(
                             onPressed: () =>
                                 handheld ? _scan(context) : _type(context),
-                            child: const Text('Join my other devices'),
+                            child: Text(l.joinMyDevices),
                           ),
                           if (handheld) ...[
                             const SizedBox(height: 8),
                             TextButton(
                               onPressed: () => _type(context),
-                              child: const Text('Type a join code'),
+                              child: Text(l.typeAJoinCode),
                             ),
                           ],
                         ],
@@ -162,9 +162,8 @@ class _ScanScreenState extends State<ScanScreen> {
               padding: const EdgeInsets.all(32),
               child: Text(
                 error.errorCode == MobileScannerErrorCode.permissionDenied
-                    ? 'SmolFlock may not use the camera. Allow it in the '
-                          "phone's settings, or go back and type the code."
-                    : 'The camera is not available. Go back and type the code.',
+                    ? AppLocalizations.of(context).cameraNotAllowed
+                    : AppLocalizations.of(context).cameraMissing,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
@@ -183,10 +182,8 @@ class _ScanScreenState extends State<ScanScreen> {
               ),
               child: Text(
                 _unrelated
-                    ? 'That is not a SmolFlock code. On your other device, choose '
-                          '"Add another device".'
-                    : 'On your other device, choose "Add another device" and point '
-                          'the camera at the code.',
+                    ? AppLocalizations.of(context).notOurCode
+                    : AppLocalizations.of(context).scanHint,
                 textAlign: TextAlign.center,
               ),
             ),
@@ -226,7 +223,7 @@ class _JoinCodeDialogState extends State<JoinCodeDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     scrollable: true,
-    title: const Text('Type the join code'),
+    title: Text(AppLocalizations.of(context).typeTheJoinCode),
     content: TextField(
       controller: _code,
       autofocus: true,
@@ -250,9 +247,12 @@ class _JoinCodeDialogState extends State<JoinCodeDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Cancel'),
+        child: Text(AppLocalizations.of(context).cancel),
       ),
-      TextButton(onPressed: _submit, child: const Text('Join')),
+      TextButton(
+        onPressed: _submit,
+        child: Text(AppLocalizations.of(context).join),
+      ),
     ],
   );
 }
