@@ -589,6 +589,8 @@ class _AnswerView extends StatelessWidget {
                 _StepView(step, isWriting: isWriting)
             else if (turn.text.isNotEmpty)
               _Markdown(turn.text),
+            if (!isWriting && turn.calculation != null)
+              _Calculation(turn.calculation!),
             if (!isWriting && turn.sources.isNotEmpty) _Sources(turn.sources),
             if (turn.problem case final problem? when problem != 'Stopped.')
               Padding(
@@ -770,6 +772,35 @@ class _WorkingState extends State<_Working> {
       ),
       if (_isOpen) _Markdown(widget.text),
     ],
+  );
+}
+
+/// The sum a calculator worked out for the answer, so that it can be checked.
+class _Calculation extends StatelessWidget {
+  const _Calculation(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Tooltip(
+      message: 'Worked out exactly by a calculator',
+      child: Chip(
+        avatar: const Icon(
+          Icons.calculate_outlined,
+          size: 16,
+          color: Brand.sun,
+        ),
+        label: Text(
+          text.replaceAll('*', ' × ').replaceAll('/', ' ÷ '),
+          style: const TextStyle(fontSize: 13),
+        ),
+        backgroundColor: Brand.card,
+        side: const BorderSide(color: Brand.line),
+        visualDensity: VisualDensity.compact,
+      ),
+    ),
   );
 }
 

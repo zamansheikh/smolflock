@@ -156,6 +156,29 @@ llama-server -m Qwen3.5-2B-Q4_K_M.gguf --port 8099 -c 4096 --reasoning off
 dart run tools/search_decisions.dart http://localhost:8099/v1
 ```
 
+## A calculator in the chat
+
+**December 2026.** When a message asks for a sum, the model writes it down, the app works
+it out exactly, and the model answers with the result. 16 questions with a sum, in English,
+German, Spanish and Bengali, and 10 with numbers but no sum. The models ran in
+`llama-server` on a Mac with M5, Q4_K_M.
+
+| Model | Right results | Wrong results | Calculator when not needed |
+|---|---|---|---|
+| Gemma 4 E2B | 16 of 16 | 0 | 0 of 10 |
+| Qwen3.5 0.8B | 13 of 16 | 2 | 0 of 10 |
+
+Qwen3.5 0.8B mixed up "25% off" with "25%", and forgot brackets in an average. So, as for
+searching the web, the chat lets only models above 900 MB decide. A message without a
+number and a sign or word of arithmetic asks no model first, so it is not slower. A first
+run found 13 of 16 with Gemma: the words for "percent" and "divided" were only there in
+English and Bengali.
+
+```bash
+llama-server -m gemma-4-E2B-it-Q4_K_M.gguf --port 8099 -c 4096 --reasoning off
+dart run tools/calculator_decisions.dart http://localhost:8099/v1
+```
+
 ## A team of experts against one model
 
 **December 2026.** Could three small experts on three devices do better than one general

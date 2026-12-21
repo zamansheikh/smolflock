@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'calculator.dart';
 import 'chat.dart';
 import 'worker.dart';
 
@@ -440,6 +441,51 @@ int estimateTokens(String text) {
     if (unit > 0x24f) other++;
   }
   return ((text.length - other) / 4 + other / 1.6).ceil();
+}
+
+/// Answers the last message with the tools it needs: a calculator for a sum,
+/// so that the result is exact, and with [wikipedia] also the web, for facts
+/// that change. Without a tool, it is just [askFlock].
+Stream<ChatEvent> askWithTools(
+  List<ChatMessage> conversation,
+  List<Worker> workers, {
+  Wikipedia? wikipedia,
+  Future<bool> Function(String query)? allow,
+  DateTime? now,
+}) async* {
+  final time = now ?? DateTime.now();
+  final question = conversation.last.text;
+  final calculation = await calculationFor(question, [
+    ...workers.where(canDecide),
+  ]);
+  if (calculation case (:final expression, :final result)) {
+    yield ChatCalculated(expression, result);
+    yield* askFlock(
+      ChatRequest([
+        ChatMessage(ChatRole.system, chatInstructions(now: time)),
+        ...conversation.take(conversation.length - 1),
+        ChatMessage(
+          ChatRole.user,
+          '$question\n\n(A calculator worked out $expression = '
+          '${formatNumber(result)}. Use this result exactly, and do not '
+          'calculate it again. Answer in the language of the question.)',
+        ),
+      ]),
+      workers,
+    );
+    return;
+  }
+  if (wikipedia == null) {
+    yield* askFlock(
+      ChatRequest([
+        ChatMessage(ChatRole.system, chatInstructions(now: time)),
+        ...conversation,
+      ]),
+      workers,
+    );
+    return;
+  }
+  yield* askWithWeb(conversation, workers, wikipedia, allow: allow, now: time);
 }
 
 /// Like [askFlock], but the model decides whether the last message needs a look

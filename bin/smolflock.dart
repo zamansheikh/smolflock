@@ -610,16 +610,11 @@ class ChatCommand extends Command<int> {
       messages.add(ChatMessage(ChatRole.user, line));
       final answer = StringBuffer();
       try {
-        final events = argResults!.flag('web')
-            ? askWithWeb(messages, byStrength(flock.workers), wikipedia)
-            : askFlock(
-                // The time is new for every question.
-                ChatRequest([
-                  ChatMessage(ChatRole.system, chatInstructions()),
-                  ...messages,
-                ]),
-                byStrength(flock.workers),
-              );
+        final events = askWithTools(
+          messages,
+          byStrength(flock.workers),
+          wikipedia: argResults!.flag('web') ? wikipedia : null,
+        );
         await for (final event in events) {
           switch (event) {
             case ChatStarted(:final worker):
@@ -631,6 +626,10 @@ class ChatCommand extends Command<int> {
               stdout.write(text);
             case ChatSearching(:final query):
               stderr.writeln('[searching for "$query"]');
+            case ChatCalculated(:final expression, :final result):
+              stderr.writeln(
+                '[calculator: $expression = ${formatNumber(result)}]',
+              );
             case ChatSources(:final sources):
               for (final (i, source) in sources.indexed) {
                 stderr.writeln('[${i + 1}] ${source.title}: ${source.url}');

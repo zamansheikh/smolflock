@@ -119,6 +119,13 @@ class ChatSearching extends ChatEvent {
   final String query;
 }
 
+/// A calculator worked out [expression], and the answer uses its [result].
+class ChatCalculated extends ChatEvent {
+  ChatCalculated(this.expression, this.result);
+  final String expression;
+  final num result;
+}
+
 /// The answer is written with these [sources].
 class ChatSources extends ChatEvent {
   ChatSources(this.sources);

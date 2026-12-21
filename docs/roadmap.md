@@ -19,8 +19,9 @@ Each step has to prove something before the next one starts.
    job together, in the chat and on the command line. Next are measurements with
    several phones, at least two copies of each expert, and answers that several devices vote on. Later, many small additions (LoRA)
    to one shared model could give a single phone several experts.
-9. **Tools** (started): the model looks things up in Wikipedia when it needs to. Next are
-   exact helpers such as a calculator and the weather, so it never has to guess.
+9. **Tools** (started): the model looks things up in Wikipedia when it needs to, and a
+   calculator works out sums exactly. Next are helpers such as the weather, so it never
+   has to guess.
 10. **iPhone app** (started): lending while the app is open. It works on the simulator. Next
     are a real iPhone, and Apple's permission to find other devices on the network.
 11. **Big models on many small devices** ([research](https://github.com/zamansheikh/smolflock/issues/24)):

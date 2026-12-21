@@ -72,6 +72,7 @@ class ChatTurn {
     this.problem,
     this.search,
     this.sources = const [],
+    this.calculation,
     this.steps = const [],
   });
 
@@ -89,6 +90,9 @@ class ChatTurn {
   String? search;
   List<({String title, String url})> sources;
 
+  /// What a calculator worked out for the answer, such as `3*12-5 = 31`.
+  String? calculation;
+
   /// Who did what, if several experts worked on it.
   List<ChatStep> steps;
 
@@ -102,6 +106,7 @@ class ChatTurn {
     'model': ?model,
     'problem': ?problem,
     'search': ?search,
+    'calculation': ?calculation,
     if (sources.isNotEmpty)
       'sources': [
         for (final s in sources) {'title': s.title, 'url': s.url},
@@ -119,6 +124,7 @@ class ChatTurn {
       model: map['model'] as String?,
       problem: map['problem'] as String?,
       search: map['search'] as String?,
+      calculation: map['calculation'] as String?,
       sources: [
         if (map['sources'] case final List<Object?> sources)
           for (final source in sources)
@@ -373,18 +379,14 @@ class FlockChat extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The answer of one device, with a look at the web if it needs one.
-  Stream<ChatEvent> _askOne(List<ChatMessage> messages) =>
-      settings.webSearch == false
-      ? askFlock(
-          ChatRequest([
-            // The time is new for every question.
-            ChatMessage(ChatRole.system, chatInstructions()),
-            ...messages,
-          ]),
-          order,
-        )
-      : askWithWeb(messages, order, _wikipedia, allow: _mayISearch);
+  /// The answer of one device, with the calculator or a look at the web if it
+  /// needs one.
+  Stream<ChatEvent> _askOne(List<ChatMessage> messages) => askWithTools(
+    messages,
+    order,
+    wikipedia: settings.webSearch == false ? null : _wikipedia,
+    allow: _mayISearch,
+  );
 
   /// Asks [text] and completes when the answer is finished or stopped.
   Future<void> send(String text) async {
@@ -445,6 +447,8 @@ class FlockChat extends ChangeNotifier {
             turn.text += text;
           case ChatSearching(:final query):
             turn.search = query;
+          case ChatCalculated(:final expression, :final result):
+            turn.calculation = '$expression = ${formatNumber(result)}';
           case ChatSources(:final sources):
             turn.sources = [
               for (final s in sources) (title: s.title, url: '${s.url}'),

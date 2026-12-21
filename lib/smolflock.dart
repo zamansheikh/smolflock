@@ -19,7 +19,9 @@ export 'src/skill.dart';
 export 'src/skill_run.dart';
 export 'src/team.dart';
 export 'src/update.dart';
-export 'src/web.dart' show WebSource, Wikipedia, askWithWeb, canDecide;
+export 'src/calculator.dart' show calculate, calculationFor, formatNumber;
+export 'src/web.dart'
+    show WebSource, Wikipedia, askWithTools, askWithWeb, canDecide;
 export 'src/worker.dart';
 export 'src/worker_server.dart';
 export 'src/yaml_folder.dart' show YamlLibrary;
