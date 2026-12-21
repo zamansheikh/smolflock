@@ -29,7 +29,8 @@ Each step has to prove something before the next one starts.
     phones, with answers in seconds. Done the simple way, a 300-word answer would take
     hours, so we hunt for ways around that: shorter chains, more copies, models that use
     only part of themselves for each word, and a small model that guesses ahead. First
-    step: two to four computers at home, measured.
+    steps: a Mac and a phone measured over USB and Wi-Fi, and the app can load llama.cpp's
+    RPC module ([how far it is](split-models.md)).
 
 ## Not planned
 
