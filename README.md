@@ -82,7 +82,7 @@ else. If it still fails, you are told.
 |---|---|
 | **Mac** | [Disk image](https://github.com/zamansheikh/smolflock/releases/latest) for macOS 14 or newer, Apple and Intel |
 | **Windows** | [Installer](https://github.com/zamansheikh/smolflock/releases/latest) for Windows 10 or newer, 64-bit |
-| **Android** | [Google Play](https://play.google.com/store/apps/details?id=com.silifton.smolflock) (early access, the link works once Google has approved it), or the [APK](https://github.com/zamansheikh/smolflock/releases/latest), for Android 7 or newer, 64-bit |
+| **Android** | [Google Play](https://play.google.com/store/apps/details?id=com.silifton.smolflock) (early access), or the [APK](https://github.com/zamansheikh/smolflock/releases/latest), for Android 7 or newer, 64-bit |
 | **Linux** | [AppImage](https://github.com/zamansheikh/smolflock/releases/latest) for Ubuntu 24.04, Debian 13, Fedora 40 or newer, on Intel, AMD and ARM |
 
 Open the app, choose **Start**, pick a model and chat. To connect your other devices,
@@ -273,7 +273,7 @@ SmolFlock is young and moving quickly.
 | Ollama, LM Studio and similar servers | 🧪 Built for their API, needs testers |
 | First [measurements on real devices](docs/benchmarks.md) | ✅ Published |
 | Measurements with several phones | ⏳ Next |
-| Android app on [Google Play](https://play.google.com/store/apps/details?id=com.silifton.smolflock) | ⏳ Early access, in review at Google |
+| Android app on [Google Play](https://play.google.com/store/apps/details?id=com.silifton.smolflock) | ✅ Early access, open to everyone |
 | iPhone app | 🧪 Works on the simulator, needs testers with a real iPhone. For now you [build it yourself](app/README.md#iphone) |
 
 ## Where this is going

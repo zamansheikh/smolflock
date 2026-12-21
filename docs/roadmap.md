@@ -3,8 +3,8 @@
 Each step has to prove something before the next one starts.
 
 1. **Core** (0.1, done): devices find each other, share work and recover.
-2. **Android app** (done, in review at Google Play): lend a phone by scanning the join
-   code. It works in the background and rests when it is hot or not charging.
+2. **Android app** (done, early access on [Google Play](https://play.google.com/store/apps/details?id=com.silifton.smolflock)): lend a phone by
+   scanning the join code. It works in the background and rests when it is hot or not charging.
 3. **Measurements** ([started](benchmarks.md)): five similar devices against one,
    with the same model. Time, quality and battery. We publish the results whichever
    way they go.

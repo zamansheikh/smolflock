@@ -69,7 +69,7 @@ Berikan tumpukan pekerjaan besar kepada kawanan (*flock*) perangkatmu—aplikasi
 |---|---|
 | **Mac** | [Disk image](https://github.com/zamansheikh/smolflock/releases/latest) untuk macOS 14 atau lebih baru, Apple Silicon dan Intel |
 | **Windows** | [Installer](https://github.com/zamansheikh/smolflock/releases/latest) untuk Windows 10 atau lebih baru, 64-bit |
-| **Android** | [Google Play](https://play.google.com/store/apps/details?id=com.silifton.smolflock) (akses awal, tautan berfungsi setelah disetujui Google), atau [APK](https://github.com/zamansheikh/smolflock/releases/latest), untuk Android 7 atau lebih baru, 64-bit |
+| **Android** | [Google Play](https://play.google.com/store/apps/details?id=com.silifton.smolflock) (akses awal), atau [APK](https://github.com/zamansheikh/smolflock/releases/latest), untuk Android 7 atau lebih baru, 64-bit |
 | **Linux** | [AppImage](https://github.com/zamansheikh/smolflock/releases/latest) untuk Ubuntu 24.04, Debian 13, Fedora 40 atau lebih baru, pada arsitektur Intel, AMD, dan ARM |
 
 Buka aplikasi, pilih **Start**, pilih model, lalu mulai mengobrol. Untuk menghubungkan perangkatmu yang lain, pilih **Add another device** di perangkat pertama dan pilih **Join my other devices** di perangkat lainnya.
@@ -229,7 +229,7 @@ SmolFlock masih tergolong baru dan berkembang dengan cepat.
 | Server Ollama, LM Studio, dan sejenisnya | 🧪 Dibangun sesuai API-nya, butuh penguji |
 | [Pengukuran](../../docs/benchmarks.md) pertama di perangkat nyata | ✅ Dipublikasikan |
 | Pengukuran menggunakan beberapa ponsel sekaligus | ⏳ Berikutnya |
-| Aplikasi Android di [Google Play](https://play.google.com/store/apps/details?id=com.silifton.smolflock) | ⏳ Akses awal, sedang ditinjau Google |
+| Aplikasi Android di [Google Play](https://play.google.com/store/apps/details?id=com.silifton.smolflock) | ✅ Akses awal, terbuka untuk semua orang |
 | Aplikasi iPhone | 🧪 Berjalan di simulator, perlu penguji dengan iPhone asli. Untuk saat ini [bangun sendiri](../../app/README.md#iphone) |
 
 ## Arah pengembangan ke depan
