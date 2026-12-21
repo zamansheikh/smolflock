@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="docs/readme/README.id.md">Bahasa Indonesia</a>
+  <strong>English</strong> · <a href="docs/readme/README.id.md">Bahasa Indonesia</a> · <a href="docs/readme/README.bn.md">বাংলা</a>
 </p>
 
 **SmolFlock is AI that belongs to you.** Chat with it, and give it big piles of

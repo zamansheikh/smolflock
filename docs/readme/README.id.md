@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="../../README.md">English</a> · <strong>Bahasa Indonesia</strong>
+  <a href="../../README.md">English</a> · <strong>Bahasa Indonesia</strong> · <a href="README.bn.md">বাংলা</a>
 </p>
 
 **SmolFlock adalah AI yang sepenuhnya milikmu.** Ajak mengobrol, atau berikan tumpukan pekerjaan besar. Aplikasi ini berjalan langsung di ponsel dan komputermu sendiri, dan semua perangkatmu saling membantu: ponselmu bisa meminta bantuan komputer yang lebih bertenaga di rumah, serta tetap bekerja sendiri saat kamu sedang offline.
