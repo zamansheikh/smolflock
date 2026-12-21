@@ -2,7 +2,7 @@ name: smolflock
 description: >-
   Turn the phones and computers you already own into one AI team. Splits work
   across trusted devices on your network, retries failures and checks results.
-version: 0.4.1
+version: 0.4.2
 publish_to: none
 repository: https://github.com/zamansheikh/smolflock
 

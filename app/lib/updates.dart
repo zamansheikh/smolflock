@@ -13,7 +13,7 @@ import 'settings.dart';
 /// The version of this app. A test keeps it equal to the one in pubspec.yaml.
 const appVersion = String.fromEnvironment(
   'SMOLFLOCK_VERSION',
-  defaultValue: '0.4.1',
+  defaultValue: '0.4.2',
 );
 
 /// Whether this copy comes from an app store, which then keeps it up to date.
