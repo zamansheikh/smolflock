@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.silifton.smolflock"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/id_badge_web_generic.png" alt="Temukan di Google Play" height="64"></a>
+</p>
+
+<p align="center">
   <a href="https://smolflock.zamansheikh.com">Situs Web</a> ·
   <a href="#unduh">Unduh</a> ·
   <a href="#mulai-cepat">Mulai cepat</a> ·

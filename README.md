@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.silifton.smolflock"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="64"></a>
+</p>
+
+<p align="center">
   <a href="https://smolflock.zamansheikh.com">Website</a> ·
   <a href="#download">Download</a> ·
   <a href="#quick-start">Quick start</a> ·
