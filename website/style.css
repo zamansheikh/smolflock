@@ -201,9 +201,10 @@ use { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 @keyframes travel { 0% { offset-distance: 0%; opacity: 0; } 12%, 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 @keyframes hop { 50% { transform: translateY(-7px); } }
 
-/* ---- Big jobs */
-.replay { overflow-x: auto; }
-.replay img { width: 100%; }
+/* ---- Big jobs: a wide picture, and a tall one for narrow screens */
+.replay-frame img { width: 100%; }
+/* The wide picture says this itself. */
+.replay-frame + .caption { display: none; }
 
 /* ---- What to expect */
 .pair-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -265,6 +266,11 @@ details li + li { margin-top: 6px; }
   .files { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+@media (max-width: 900px) {
+  .replay-frame, .replay-frame + .caption { max-width: 600px; margin-inline: auto; }
+  .replay-frame + .caption { display: block; }
+}
+
 @media (max-width: 860px) {
   .top { height: 60px; gap: 8px; }
   html { scroll-padding-top: 72px; }
@@ -296,8 +302,6 @@ details li + li { margin-top: 6px; }
   .phone { width: 28%; bottom: -32px; border-width: 4px; border-radius: 18px; }
   .switch { display: flex; }
   .switch button { flex: 1 1 0; padding: 0 8px; }
-  /* Readable, and can be swiped. */
-  .replay img { width: 760px; max-width: none; }
 }
 
 @media (max-width: 560px) {
