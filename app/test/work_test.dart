@@ -109,6 +109,12 @@ void main() {
     final settings = Settings.load(folder);
     File('${folder.path}/notes.txt').writeAsStringSync('Buy milk.');
     File('${folder.path}/photo.png').writeAsBytesSync([0x89, 0x50, 0xff, 0xfe]);
+    File('test/files/two-pages.pdf').copySync('${folder.path}/letter.pdf');
+    File('test/files/scanned.pdf').copySync('${folder.path}/scan.pdf');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => folder.path,
+    );
     await tester.pumpWidget(
       SmolFlockApp(
         settings: settings,
@@ -137,18 +143,22 @@ void main() {
         );
     await system('entered', [300.0, 300.0]);
     await tester.pump();
-    expect(find.text('Drop text files to add them'), findsOneWidget);
+    expect(find.text('Drop text or PDF files to add them'), findsOneWidget);
     await tester.runAsync(() async {
       await system('performOperation', [
         '${folder.path}/notes.txt',
         '${folder.path}/photo.png',
+        '${folder.path}/letter.pdf',
+        '${folder.path}/scan.pdf',
       ]);
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
     });
     await tester.pumpAndSettle();
-    expect(find.text('Drop text files to add them'), findsNothing);
+    expect(find.text('Drop text or PDF files to add them'), findsNothing);
     expect(find.widgetWithText(InputChip, 'notes.txt'), findsOneWidget);
-    expect(find.text('Not a text file: photo.png'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'letter.pdf'), findsOneWidget);
+    expect(find.textContaining('Not a text file: photo.png'), findsOneWidget);
+    expect(find.textContaining('No text in scan.pdf'), findsOneWidget);
   });
 
   for (final size in [const Size(1080, 760), const Size(420, 560)]) {

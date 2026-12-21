@@ -12,6 +12,7 @@
 - **Quiz** skill: questions to practise with, and their answers, from a text.
 - **Tone** skill: make a text more formal or more friendly.
 - On a computer, **drag files into Work** instead of choosing them.
+- **PDF files in Work**: their text is read on the device. A scanned PDF gets a clear message.
 - **An iPhone app**, for now only for people who build it themselves. It lends the phone
   while the app is open.
 

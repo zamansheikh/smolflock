@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smolflock/smolflock.dart';
 
 import 'flock_bird.dart';
+import 'pdf_text.dart';
 import 'work.dart';
 
 /// Whether this device can save text to a file, such as the results of
@@ -133,10 +134,14 @@ class _WorkPanelState extends State<WorkPanel> {
       acceptedTypeGroups: const [
         XTypeGroup(
           label: 'Text',
-          extensions: ['txt', 'md', 'csv', 'json', 'log'],
-          mimeTypes: ['text/*', 'application/json'],
+          extensions: ['txt', 'md', 'csv', 'json', 'log', 'pdf'],
+          mimeTypes: ['text/*', 'application/json', 'application/pdf'],
           // An iPhone knows only these.
-          uniformTypeIdentifiers: ['public.text', 'public.json'],
+          uniformTypeIdentifiers: [
+            'public.text',
+            'public.json',
+            'com.adobe.pdf',
+          ],
         ),
       ],
     );
@@ -175,13 +180,24 @@ class _WorkPanelState extends State<WorkPanel> {
   /// Adds chosen or dropped files, and names those that are not text.
   Future<void> _read(Iterable<XFile> files) async {
     final unreadable = <String>[];
+    final scanned = <String>[];
     for (final file in files) {
       try {
         var name = file.name;
         for (var i = 2; _files.containsKey(name); i++) {
           name = '${file.name} ($i)';
         }
-        _files[name] = utf8.decode(await _bytes(file));
+        final bytes = await _bytes(file);
+        if (!isPdf(bytes)) {
+          _files[name] = utf8.decode(bytes);
+          continue;
+        }
+        final text = await pdfText(Uint8List.fromList(bytes));
+        if (text.trim().isEmpty) {
+          scanned.add(file.name);
+        } else {
+          _files[name] = text;
+        }
       } on FormatException {
         unreadable.add(file.name);
       } on FileSystemException {
@@ -191,9 +207,12 @@ class _WorkPanelState extends State<WorkPanel> {
     }
     if (!mounted) return;
     setState(
-      () => _fileProblem = unreadable.isEmpty
-          ? null
-          : 'Not a text file: ${unreadable.join(', ')}',
+      () => _fileProblem = [
+        if (unreadable.isNotEmpty) 'Not a text file: ${unreadable.join(', ')}',
+        if (scanned.isNotEmpty)
+          'No text in ${scanned.join(', ')}. A scanned page is a picture, '
+              'and SmolFlock cannot read pictures yet.',
+      ].join('\n').ifEmpty,
     );
   }
 
@@ -558,11 +577,16 @@ class _DropHere extends StatelessWidget {
           Icon(Icons.file_download_outlined, size: 44, color: Brand.sun),
           SizedBox(height: 12),
           Text(
-            'Drop text files to add them',
+            'Drop text or PDF files to add them',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
           ),
         ],
       ),
     ),
   );
+}
+
+extension on String {
+  /// Null instead of an empty text.
+  String? get ifEmpty => isEmpty ? null : this;
 }
