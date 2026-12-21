@@ -11,10 +11,27 @@ const system = /Android/.test(agent) ? 'android'
 if (system) {
   const file = document.querySelector(`[data-system="${system}"]`);
   file.classList.add('yours');
+  file.querySelector('.tile').insertAdjacentHTML('afterend', '<span class="tag accent">Your device</span>');
   const get = document.getElementById('get');
   get.href = file.href;
-  get.textContent = `Download for ${systems[system]}`;
+  get.querySelector('span').textContent = system === 'android' ? 'Get it on Google Play' : `Download for ${systems[system]}`;
 }
+
+// ---- The header: glass once the page moves, and a menu on small screens
+const header = document.getElementById('top');
+const menu = header.querySelector('.menu-button');
+header.classList.add('has-menu');
+menu.hidden = false;
+function openMenu(open) {
+  header.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', open);
+}
+menu.addEventListener('click', () => openMenu(!header.classList.contains('open')));
+for (const link of header.querySelectorAll('nav a')) link.addEventListener('click', () => openMenu(false));
+addEventListener('keydown', (e) => { if (e.key === 'Escape') openMenu(false); });
+const glass = () => header.classList.toggle('scrolled', scrollY > 24);
+addEventListener('scroll', glass, { passive: true });
+glass();
 
 // ---- Where are you?
 const stories = {

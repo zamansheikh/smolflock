@@ -6,7 +6,8 @@
 <title>SmolFlock: your own AI, free and private</title>
 <meta name="description" content="Chat with AI that runs on your own phones and computers. Free, private, open source, and it works without internet.">
 <link rel="canonical" href="https://smolflock.zamansheikh.com/">
-<meta name="theme-color" content="#1D3F59">
+<meta name="theme-color" content="#0a1724">
+<meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SmolFlock: your own AI, free and private">
 <meta property="og:description" content="Your phones and computers, one AI team.">
@@ -21,169 +22,274 @@
 <script src="/main.js" defer></script>
 </head>
 <body>
+<svg class="icons" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24"><path d="M4.5 9.5a11 11 0 0 1 15 0M7.8 13a6.5 6.5 0 0 1 8.4 0M12 17.2h.01M4 4l16 16"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-5 4v-4H6a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M12 9v11"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 9.5l3 2.5-3 2.5M12.5 15h4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3 19a5 5 0 0 1 10 0M13.5 19a4 4 0 0 1 7 0"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+</svg>
+
 <a class="skip" href="#main">Skip to the content</a>
 
-<header class="top">
-  <a class="brand" href="/"><img src="/assets/mark.svg" alt="" width="34" height="34">SmolFlock</a>
-  <nav aria-label="Main">
-    <a href="#together">How it works</a>
+<header class="top" id="top">
+  <a class="brand" href="/"><img src="/assets/mark.svg" alt="" width="32" height="32">SmolFlock</a>
+  <nav id="menu" aria-label="Main">
+    <a href="#start">How it works</a>
     <a href="#privacy">Privacy</a>
     <a href="#questions">Questions</a>
-    <a class="outline" href="https://github.com/zamansheikh/smolflock">GitHub</a>
+    <a href="https://github.com/zamansheikh/smolflock">GitHub</a>
   </nav>
+  <a class="btn btn-primary btn-sm" href="#download">Get the app</a>
+  <button class="btn btn-secondary btn-sm btn-icon menu-button" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menu" hidden><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
 </header>
 
 <main id="main">
-  <section class="hero">
+  <section class="band hero">
     <canvas id="flock" role="img" aria-label="Many small birds fly together and form one big bird."></canvas>
-    <div class="hero-text">
-      <h1>Your own AI.<br>Free and private.</h1>
-      <p class="lead">SmolFlock runs on the phones and computers you already have. Chat with it, give it work, and keep every word on your own devices.</p>
-      <div class="actions">
-        <a class="button" id="get" href="#download">Download</a>
-        <a class="quiet" href="#download">All downloads</a>
-      </div>
-      <p class="note">No account. No subscription. Open source.</p>
-    </div>
-    <div class="nest" id="nest"></div>
-  </section>
-
-  <section class="show" aria-labelledby="show-title">
-    <h2 id="show-title">The chat you know. Only yours.</h2>
-    <div class="screens">
-      <img class="computer" src="/assets/chat-computer.webp" srcset="/assets/chat-computer-small.webp 1120w, /assets/chat-computer.webp 2240w" sizes="(max-width: 1100px) 92vw, 1000px" width="1120" height="740" alt="The SmolFlock app on a computer, answering a question about black holes.">
-      <img class="phone" src="/assets/chat-phone.webp" width="294" height="615" loading="lazy" alt="The same conversation on a phone.">
-    </div>
-    <ul class="points">
-      <li><strong>Works offline</strong>Download a model once. After that, it answers on a plane, in a village or in a cellar.</li>
-      <li><strong>Speaks your language</strong>Ask in English, বাংলা, Español and many more.</li>
-      <li><strong>Keeps your secrets</strong>Your chats stay on the device where you wrote them.</li>
-    </ul>
-  </section>
-
-  <section class="together" id="together" aria-labelledby="together-title">
-    <div class="section-text">
-      <h2 id="together-title">Your devices help each other</h2>
-      <p>A big computer gives better answers than a phone. So your phone asks it, wherever you are, and carries on alone when it has to.</p>
-      <p>Each device can also be an expert. One phone does the math, another one translates, and they answer your question together.</p>
-      <div class="switch" role="group" aria-label="Where are you?">
-        <button type="button" data-place="home" aria-pressed="true">At home</button>
-        <button type="button" data-place="away" aria-pressed="false">On the way</button>
-        <button type="button" data-place="offline" aria-pressed="false">No internet</button>
-      </div>
-      <p class="story" id="story" aria-live="polite">Your phone finds your computer on the same Wi-Fi and asks it directly. Nothing leaves your home.</p>
-    </div>
-    <svg class="map" id="map" data-place="home" viewBox="0 0 560 360" role="img" aria-label="Your phone connected to your computer.">
-      <path class="wire direct" d="M150 235 H372"/>
-      <path class="wire up" d="M122 160 C130 70 190 58 244 58"/>
-      <path class="wire down" d="M316 58 C380 58 440 70 448 152"/>
-      <g class="relay">
-        <rect x="244" y="26" width="72" height="64" rx="18"/>
-        <path class="lock" d="M268 56v-7a12 12 0 0 1 24 0v7M263 56h34v22h-34z"/>
-        <text x="280" y="116">relay</text>
-      </g>
-      <g class="device phone-device">
-        <rect x="82" y="160" width="80" height="150" rx="18"/>
-        <path class="bar" d="M110 174h24"/>
-        <path class="bird" d="M140 213 Q141 213 141 214 V232 A19 19 0 0 1 122 251 H104 Q103 251 103 250 V232 A19 19 0 0 1 122 213Z"/>
-        <circle class="eye" cx="126.500" cy="227" r="2.600"/>
-        <text x="122" y="340">your phone</text>
-      </g>
-      <g class="device computer-device">
-        <rect x="372" y="152" width="152" height="112" rx="14"/>
-        <path class="base" d="M352 282h192"/>
-        <path class="bird" d="M475 180 Q477 180 477 182 V207 A28 28 0 0 1 449 235 H423 Q421 235 421 233 V207 A28 28 0 0 1 449 180Z"/>
-        <circle class="eye" cx="455" cy="200" r="3.800"/>
-        <text x="448" y="318">your computer</text>
-      </g>
-      <circle class="packet p1" r="7"/><circle class="packet p2" r="7"/>
-    </svg>
-  </section>
-
-  <section class="work" aria-labelledby="work-title">
-    <h2 id="work-title">Big piles of work? Everyone takes a share.</h2>
-    <p>Summarize 200 documents, translate a book or sort 5,000 reviews. Your devices split it up, check every answer, and nothing is lost if one of them leaves.</p>
-    <div class="replay" tabindex="0" role="group" aria-label="Replay of a demo run">
-      <img src="/assets/demo.svg" width="1280" height="560" loading="lazy" alt="Replay of a real demo run: 40 jobs on four simulated phones. The fastest phone is unplugged, and all 40 jobs still finish.">
-    </div>
-  </section>
-
-  <section class="honest" aria-labelledby="honest-title">
-    <h2 id="honest-title">What to expect</h2>
-    <div class="columns">
-      <div>
-        <h3>It is good at</h3>
-        <ul>
-          <li>Explaining things in simple words</li>
-          <li>Writing emails, stories and summaries</li>
-          <li>Translating and practicing languages</li>
-          <li>Simple code and everyday questions</li>
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1>Your own AI. Free and private.</h1>
+        <p class="lead">SmolFlock runs on the phones and computers you already have. Chat with it, give it work, and keep every word on your own devices.</p>
+        <div class="actions">
+          <a class="btn btn-primary" id="get" href="#download"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Download</span></a>
+          <a class="btn btn-secondary" href="#together">See how it works</a>
+        </div>
+        <ul class="checks" aria-label="What you do not need">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>No account</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>No subscription</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Works offline</li>
         </ul>
       </div>
-      <div>
-        <h3>It is not</h3>
-        <ul class="less">
-          <li>As smart as ChatGPT, Claude or Gemini</li>
-          <li>Always right: it can state wrong facts with confidence</li>
-          <li>A search engine: if you allow it, it looks things up in Wikipedia, and nowhere else</li>
-          <li>Fast on every old phone</li>
-        </ul>
+      <div class="nest" id="nest"></div>
+    </div>
+  </section>
+
+  <section class="band alt" aria-labelledby="show-title">
+    <div class="wrap">
+      <div class="head center">
+        <h2 id="show-title">The chat you know. Only yours.</h2>
+        <p>Ask anything, in your own language. The answer comes from a model on your own device.</p>
       </div>
-    </div>
-    <p>The models it runs are small, so that they fit on your devices. They get better every year, and you can change yours whenever a better one comes out.</p>
-  </section>
-
-  <section class="privacy" id="privacy" aria-labelledby="privacy-title">
-    <h2 id="privacy-title">Private, and you can check it</h2>
-    <div class="facts">
-      <div><h3>Your words stay with you</h3><p>The AI runs on your devices. There is no SmolFlock account, and we have no server that could read or store your chats. If you allow it to look something up, only a few search words go to Wikipedia.</p></div>
-      <div><h3>Locked on the way</h3><p>Everything between your devices is encrypted with a key that only they have. Over the internet it passes through a relay, which sees that your devices meet, but not what they say.</p></div>
-      <div><h3>Open for everyone to read</h3><p>All of the code is public, including the relay. An independent security review has not happened yet, and we say so. <a href="https://github.com/zamansheikh/smolflock/blob/main/SECURITY.md">Read the details</a></p></div>
-    </div>
-    <p class="note">Once a day the app asks GitHub if there is a new version. It sends nothing about you, and you can turn it off. If you report a harmful answer, we get that answer, and only then. This website has no cookies and no trackers. <a href="/privacy/">Privacy policy</a></p>
-  </section>
-
-  <section class="download" id="download" aria-labelledby="download-title">
-    <h2 id="download-title">Get SmolFlock</h2>
-    <div class="files">
-      <a class="file" data-system="mac" href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-0.4.0.dmg"><strong>Mac</strong><span>macOS 14 or newer, Apple and Intel</span></a>
-      <a class="file" data-system="windows" href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-0.4.0-Setup.exe"><strong>Windows</strong><span>Windows 10 or newer, 64-bit</span></a>
-      <a class="file" data-system="android" href="https://play.google.com/store/apps/details?id=com.silifton.smolflock"><strong>Android</strong><span>On Google Play, early access. Android 7 or newer, 64-bit</span></a>
-      <a class="file" data-system="linux" href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-x86_64.AppImage"><strong>Linux</strong><span>Ubuntu 24.04, Debian 13, Fedora 40 or newer, as an AppImage</span></a>
-    </div>
-    <p>SmolFlock tells you when there is a new version, and one tap installs it. Android phones can also take <a href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-0.4.0-android.apk">the APK</a> instead of Google Play: choose one and stay with it, because changing later removes your chats. An iPhone app is being tested. For Linux on ARM, such as a Raspberry Pi 5, there is <a href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-aarch64.AppImage">another file</a>.</p>
-    <details>
-      <summary>Why does my device show a warning?</summary>
-      <p>From Google Play, there is no warning. The other files have no paid developer certificate, so your device does not know who made them. Only continue if you downloaded the file here or from our GitHub page. Every release lists <a href="https://github.com/zamansheikh/smolflock/releases/latest">checksums</a> to compare.</p>
-      <ul>
-        <li><strong>Mac:</strong> open the app once and close the warning. Then choose Open Anyway in System Settings, Privacy &amp; Security.</li>
-        <li><strong>Windows:</strong> choose More info, then Run anyway.</li>
-        <li><strong>Android APK:</strong> allow your browser to install apps when the phone asks.</li>
-        <li><strong>Linux:</strong> allow the file to run: right-click it, choose Properties and then Executable as Program.</li>
+      <div class="screens">
+        <img class="computer" src="/assets/chat-computer.webp" srcset="/assets/chat-computer-small.webp 1120w, /assets/chat-computer.webp 2240w" sizes="(max-width: 1100px) 92vw, 1000px" width="1120" height="740" alt="The SmolFlock app on a computer, answering a question about black holes.">
+        <img class="phone" src="/assets/chat-phone.webp" width="294" height="615" loading="lazy" alt="The same conversation on a phone.">
+      </div>
+      <ul class="features">
+        <li><span class="tile"><svg aria-hidden="true"><use href="#i-offline"/></svg></span><h3>Works offline</h3><p>Download a model once. After that, it answers on a plane, in a village or in a cellar.</p></li>
+        <li><span class="tile"><svg aria-hidden="true"><use href="#i-globe"/></svg></span><h3>Speaks your language</h3><p>Ask in English, বাংলা, Español and many more.</p></li>
+        <li><span class="tile"><svg aria-hidden="true"><use href="#i-lock"/></svg></span><h3>Keeps your secrets</h3><p>Your chats stay on the device where you wrote them.</p></li>
       </ul>
-    </details>
+    </div>
   </section>
 
-  <section class="questions" id="questions" aria-labelledby="questions-title">
-    <h2 id="questions-title">Questions</h2>
-    <details><summary>Is it really free?</summary><p>Yes. The app is open source, the models are open too, and they run on your own devices, so there is nothing to pay for.</p></details>
-    <details><summary>Which device do I need?</summary><p>To chat well, a computer with 8 GB of memory, or a phone with 6 GB or more. Older phones can still do simple work, and they can ask your computer.</p></details>
-    <details><summary>How big is the download?</summary><p>The app is small. The AI model is between 0.5 and 3.1 GB, and you download it once. Use Wi-Fi for that.</p></details>
-    <details><summary>Will it drain my battery?</summary><p>Chatting on the phone itself uses a fair amount, like a game. A phone that helps your other devices only works while it charges, unless you change that, and it rests when it gets warm.</p></details>
-    <details><summary>Do strangers use my phone?</summary><p>No. Only devices with your join code can connect. Lending computing power to public projects is an idea for later. It would always be your choice, and your chats would never be part of it.</p></details>
-    <details><summary>Who makes it?</summary><p>SmolFlock was started by <a href="https://github.com/zamansheikh">Zaman Sheikh</a> and is open to everyone. It is not connected to FLock.io.</p></details>
+  <section class="band" id="start" aria-labelledby="start-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="start-title">Ready in a few minutes</h2>
+        <p>Start with one device. Add the others whenever you like.</p>
+      </div>
+      <ol class="steps">
+        <li><span class="tile"><svg aria-hidden="true"><use href="#i-download"/></svg></span><h3>Install the app</h3><p>On your computer, your phone, or both. Pick a model, and it downloads once.</p></li>
+        <li><span class="tile"><svg aria-hidden="true"><use href="#i-qr"/></svg></span><h3>Add your other devices</h3><p>Choose Add another device on one, and scan the code with the other.</p></li>
+        <li><span class="tile"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><h3>Chat, and give it work</h3><p>Your devices share the work. You only see the answer.</p></li>
+      </ol>
+    </div>
   </section>
 
-  <section class="join" aria-labelledby="join-title">
-    <img src="/assets/icon.svg" alt="" width="88" height="88" loading="lazy">
-    <h2 id="join-title">AI should belong to everyone</h2>
-    <p>Not only to those who can afford a data center. Help us get there: try it, tell us what broke, or write a skill. That is one small text file, and you do not need to be a programmer.</p>
-    <a class="button" href="https://github.com/zamansheikh/smolflock">Join on GitHub</a>
+  <section class="band alt" id="together" aria-labelledby="together-title">
+    <div class="wrap split">
+      <div>
+        <div class="head">
+          <h2 id="together-title">Your devices help each other</h2>
+          <p>A big computer gives better answers than a phone. So your phone asks it, wherever you are, and carries on alone when it has to.</p>
+          <p>Each device can also be an expert. One phone does the math, another one translates, and they answer your question together.</p>
+        </div>
+        <div class="switch" role="group" aria-label="Where are you?">
+          <button type="button" data-place="home" aria-pressed="true">At home</button>
+          <button type="button" data-place="away" aria-pressed="false">On the way</button>
+          <button type="button" data-place="offline" aria-pressed="false">No internet</button>
+        </div>
+        <p class="story" id="story" aria-live="polite">Your phone finds your computer on the same Wi-Fi and asks it directly. Nothing leaves your home.</p>
+      </div>
+      <div class="frame map-frame">
+        <svg class="map" id="map" data-place="home" viewBox="0 0 560 360" role="img" aria-label="Your phone connected to your computer.">
+          <path class="wire direct" d="M150 235 H372"/>
+          <path class="wire up" d="M122 160 C130 70 190 58 244 58"/>
+          <path class="wire down" d="M316 58 C380 58 440 70 448 152"/>
+          <g class="relay">
+            <rect x="244" y="26" width="72" height="64" rx="18"/>
+            <path class="lock" d="M268 56v-7a12 12 0 0 1 24 0v7M263 56h34v22h-34z"/>
+            <text x="280" y="116">relay</text>
+          </g>
+          <g class="device phone-device">
+            <rect x="82" y="160" width="80" height="150" rx="18"/>
+            <path class="bar" d="M110 174h24"/>
+            <path class="bird" d="M140 213 Q141 213 141 214 V232 A19 19 0 0 1 122 251 H104 Q103 251 103 250 V232 A19 19 0 0 1 122 213Z"/>
+            <circle class="eye" cx="126.500" cy="227" r="2.600"/>
+            <text x="122" y="340">your phone</text>
+          </g>
+          <g class="device computer-device">
+            <rect x="372" y="152" width="152" height="112" rx="14"/>
+            <path class="base" d="M352 282h192"/>
+            <path class="bird" d="M475 180 Q477 180 477 182 V207 A28 28 0 0 1 449 235 H423 Q421 235 421 233 V207 A28 28 0 0 1 449 180Z"/>
+            <circle class="eye" cx="455" cy="200" r="3.800"/>
+            <text x="448" y="318">your computer</text>
+          </g>
+          <circle class="packet p1" r="7"/><circle class="packet p2" r="7"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="work-title">Big piles of work? Everyone takes a share.</h2>
+        <p>Summarize 200 documents, translate a book or sort 5,000 reviews. Your devices split it up, check every answer, and nothing is lost if one of them leaves.</p>
+      </div>
+      <figure class="frame replay-frame">
+        <div class="replay" tabindex="0" role="group" aria-label="Replay of a demo run">
+          <img src="/assets/demo.svg" width="1280" height="560" loading="lazy" alt="Replay of a real demo run: 40 jobs on four simulated phones. The fastest phone is unplugged, and all 40 jobs still finish.">
+        </div>
+      </figure>
+      <p class="caption">A replay of a real run: 40 jobs on four phones, and the fastest one is unplugged halfway.</p>
+    </div>
+  </section>
+
+  <section class="band alt" aria-labelledby="honest-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="honest-title">What to expect</h2>
+        <p>The models it runs are small, so that they fit on your devices. They get better every year, and you can change yours whenever a better one comes out.</p>
+      </div>
+      <div class="pair-cards">
+        <div class="card">
+          <h3>It is good at</h3>
+          <ul class="list good">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Explaining things in simple words</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Writing emails, stories and summaries</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Translating and practicing languages</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Simple code and everyday questions</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>It is not</h3>
+          <ul class="list less">
+            <li><svg aria-hidden="true"><use href="#i-minus"/></svg>As smart as ChatGPT, Claude or Gemini</li>
+            <li><svg aria-hidden="true"><use href="#i-minus"/></svg>Always right: it can state wrong facts with confidence</li>
+            <li><svg aria-hidden="true"><use href="#i-minus"/></svg>A search engine: if you allow it, it looks things up in Wikipedia, and nowhere else</li>
+            <li><svg aria-hidden="true"><use href="#i-minus"/></svg>Fast on every old phone</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="privacy-title">Private, and you can check it</h2>
+        <p>Once a day the app asks GitHub if there is a new version. It sends nothing about you, and you can turn it off. If you report a harmful answer, we get that answer, and only then. This website has no cookies and no trackers. <a href="/privacy/">Privacy policy</a></p>
+      </div>
+      <ul class="features">
+        <li><span class="tile"><svg aria-hidden="true"><use href="#i-shield"/></svg></span><h3>Your words stay with you</h3><p>The AI runs on your devices. There is no SmolFlock account, and we have no server that could read or store your chats. If you allow it to look something up, only a few search words go to Wikipedia.</p></li>
+        <li><span class="tile"><svg aria-hidden="true"><use href="#i-lock"/></svg></span><h3>Locked on the way</h3><p>Everything between your devices is encrypted with a key that only they have. Over the internet it passes through a relay, which sees that your devices meet, but not what they say.</p></li>
+        <li><span class="tile"><svg aria-hidden="true"><use href="#i-code"/></svg></span><h3>Open for everyone to read</h3><p>All of the code is public, including the relay. An independent security review has not happened yet, and we say so. <a href="https://github.com/zamansheikh/smolflock/blob/main/SECURITY.md">Read the details</a></p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band alt" id="download" aria-labelledby="download-title">
+    <div class="wrap">
+      <div class="head center">
+        <h2 id="download-title">Get SmolFlock</h2>
+        <p>Free on every device you have. It tells you when there is a new version, and one tap installs it.</p>
+      </div>
+      <div class="files">
+        <a class="card file" data-system="mac" href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-0.4.0.dmg"><span class="tile"><svg aria-hidden="true"><use href="#i-laptop"/></svg></span><h3>Mac</h3><p>macOS 14 or newer, Apple and Intel</p></a>
+        <a class="card file" data-system="windows" href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-0.4.0-Setup.exe"><span class="tile"><svg aria-hidden="true"><use href="#i-window"/></svg></span><h3>Windows</h3><p>Windows 10 or newer, 64-bit</p></a>
+        <a class="card file" data-system="android" href="https://play.google.com/store/apps/details?id=com.silifton.smolflock"><span class="tile"><svg aria-hidden="true"><use href="#i-play"/></svg></span><h3>Android</h3><p>On Google Play, early access. Android 7 or newer</p></a>
+        <a class="card file" data-system="linux" href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-x86_64.AppImage"><span class="tile"><svg aria-hidden="true"><use href="#i-terminal"/></svg></span><h3>Linux</h3><p>Ubuntu 24.04, Debian 13, Fedora 40 or newer, as an AppImage</p></a>
+        <a class="card file" href="https://github.com/zamansheikh/smolflock/issues/2"><span class="tile"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><span class="tag">Being tested</span><h3>iPhone</h3><p>Not ready yet. Help us try it</p></a>
+      </div>
+      <p class="caption center">Android phones can also take <a href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-0.4.0-android.apk">the APK</a> instead of Google Play: choose one and stay with it, because changing later removes your chats. For Linux on ARM, such as a Raspberry Pi 5, there is <a href="https://github.com/zamansheikh/smolflock/releases/download/v0.4.0/SmolFlock-aarch64.AppImage">another file</a>.</p>
+      <details class="note-box">
+        <summary>Why does my device show a warning?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+        <div>
+          <p>From Google Play, there is no warning. The other files have no paid developer certificate, so your device does not know who made them. Only continue if you downloaded the file here or from our GitHub page. Every release lists <a href="https://github.com/zamansheikh/smolflock/releases/latest">checksums</a> to compare.</p>
+          <ul>
+            <li><strong>Mac:</strong> open the app once and close the warning. Then choose Open Anyway in System Settings, Privacy &amp; Security.</li>
+            <li><strong>Windows:</strong> choose More info, then Run anyway.</li>
+            <li><strong>Android APK:</strong> allow your browser to install apps when the phone asks.</li>
+            <li><strong>Linux:</strong> allow the file to run: right-click it, choose Properties and then Executable as Program.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band" id="questions" aria-labelledby="questions-title">
+    <div class="wrap split top-aligned">
+      <div class="head">
+        <h2 id="questions-title">Questions</h2>
+        <p>Something else on your mind? Ask on <a href="https://github.com/zamansheikh/smolflock/issues">GitHub</a>.</p>
+      </div>
+      <div class="faq">
+        <details><summary>Is it really free?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Yes. The app is open source, the models are open too, and they run on your own devices, so there is nothing to pay for.</p></details>
+        <details><summary>Which device do I need?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>To chat well, a computer with 8 GB of memory, or a phone with 6 GB or more. Older phones can still do simple work, and they can ask your computer.</p></details>
+        <details><summary>How big is the download?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>The app is small. The AI model is between 0.5 and 3.1 GB, and you download it once. Use Wi-Fi for that.</p></details>
+        <details><summary>Will it drain my battery?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Chatting on the phone itself uses a fair amount, like a game. A phone that helps your other devices only works while it charges, unless you change that, and it rests when it gets warm.</p></details>
+        <details><summary>Do strangers use my phone?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>No. Only devices with your join code can connect. Lending computing power to public projects is an idea for later. It would always be your choice, and your chats would never be part of it.</p></details>
+        <details><summary>Who makes it?<svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>SmolFlock was started by <a href="https://github.com/zamansheikh">Zaman Sheikh</a> and is open to everyone. It is not connected to FLock.io.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" aria-labelledby="join-title">
+    <div class="wrap">
+      <div class="cta">
+        <img src="/assets/icon.svg" alt="" width="64" height="64" loading="lazy">
+        <h2 id="join-title">AI should belong to everyone</h2>
+        <p>Not only to those who can afford a data center. Help us get there: try it, tell us what broke, or write a skill. That is one small text file, and you do not need to be a programmer.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/zamansheikh/smolflock"><svg aria-hidden="true"><use href="#i-github"/></svg><span>Join on GitHub</span></a>
+          <a class="btn btn-secondary" href="https://github.com/zamansheikh/smolflock/labels/good%20first%20issue">Good first issues</a>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
-<footer>
-  <p>SmolFlock · <a href="https://github.com/zamansheikh/smolflock/blob/main/LICENSE">Apache 2.0</a> · <a href="https://github.com/zamansheikh/smolflock">Source code</a> · <a href="https://github.com/zamansheikh/smolflock/blob/main/SECURITY.md">Security</a> · <a href="/privacy/">Privacy</a></p>
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="/"><img src="/assets/mark.svg" alt="" width="28" height="28" loading="lazy">SmolFlock</a>
+      <p>Your phones and computers, one AI team. Not connected to FLock.io.</p>
+    </div>
+    <nav aria-label="More">
+      <a href="https://github.com/zamansheikh/smolflock">Source code</a>
+      <a href="https://github.com/zamansheikh/smolflock/blob/main/docs/roadmap.md">Roadmap</a>
+      <a href="https://github.com/zamansheikh/smolflock/blob/main/SECURITY.md">Security</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="https://github.com/zamansheikh/smolflock/blob/main/LICENSE">Apache 2.0</a>
+    </nav>
+  </div>
 </footer>
 </body>
 </html>
