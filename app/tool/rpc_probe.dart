@@ -9,6 +9,10 @@
 // The app is sandboxed: the module and the model have to be inside its folder,
 // ~/Library/Containers/io.github.zamansheikh.smolflock/Data. Set RPC_MODULE to
 // the module there. Without RPC, the model runs on this device alone.
+//
+// An Android app has no environment, so there the same names are given with
+// --dart-define, and the module is libggml-rpc.so in the app's libraries. There
+// llamadart 0.28 keeps every layer on the processor, so the worker gets none.
 // ignore_for_file: avoid_print
 import 'dart:io';
 
@@ -18,10 +22,16 @@ import 'package:smolflock_app/rpc.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final env = Platform.environment;
-  final endpoint = env['RPC'];
+  String? setting(String name) =>
+      Platform.environment[name] ??
+      switch (name) {
+        'RPC' => const String.fromEnvironment('RPC'),
+        'MODEL' => const String.fromEnvironment('MODEL'),
+        _ => const String.fromEnvironment('RPC_MODULE'),
+      }.nonEmpty;
+  final endpoint = setting('RPC');
   if (endpoint != null) {
-    final rpc = RpcBackend.load(env['RPC_MODULE']!);
+    final rpc = RpcBackend.load(setting('RPC_MODULE') ?? 'libggml-rpc.so');
     if (rpc == null) {
       print('The RPC module cannot be loaded.');
       exit(1);
@@ -29,7 +39,7 @@ Future<void> main() async {
     rpc.add(endpoint);
   }
   final llama = await LlamaEngine.load(
-    LlamaModel(ModelSource.path(env['MODEL']!)),
+    LlamaModel(ModelSource.path(setting('MODEL')!)),
     params: const ModelParams(contextSize: 2048),
   );
   var tokens = 0;
@@ -55,4 +65,8 @@ Future<void> main() async {
   );
   await llama.dispose();
   exit(0);
+}
+
+extension on String {
+  String? get nonEmpty => isEmpty ? null : this;
 }

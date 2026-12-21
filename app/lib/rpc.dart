@@ -22,12 +22,21 @@ class RpcBackend {
 
   final ggml.ggml_backend_reg_t Function(ffi.Pointer<ffi.Char>) _addServer;
 
-  /// Loads the module at [path], or returns null if it cannot be loaded.
+  /// The RPC module that is loaded already, or else the one at [path]. A
+  /// bare file name, such as `libggml-rpc.so`, is looked for next to
+  /// llamadart's libraries, where an Android app has its modules. Null if there
+  /// is none.
   static RpcBackend? load(String path) {
-    final name = path.toNativeUtf8();
+    final rpc = 'RPC'.toNativeUtf8();
+    // Any call into llamadart's library loads it, so that it can be found.
+    ggml.ggml_backend_dev_count();
+    final name = (path.contains('/') ? path : _besideGgml(path)).toNativeUtf8();
     final function = 'ggml_backend_rpc_add_server'.toNativeUtf8();
     try {
-      final registry = ggml.ggml_backend_load(name.cast());
+      var registry = ggml.ggml_backend_reg_by_name(rpc.cast());
+      if (registry == ffi.nullptr) {
+        registry = ggml.ggml_backend_load(name.cast());
+      }
       if (registry == ffi.nullptr) return null;
       final address = ggml.ggml_backend_reg_get_proc_address(
         registry,
@@ -45,6 +54,7 @@ class RpcBackend {
       );
     } finally {
       malloc
+        ..free(rpc)
         ..free(name)
         ..free(function);
     }
@@ -66,6 +76,22 @@ class RpcBackend {
       malloc.free(text);
     }
   }
+}
+
+/// [file] in the folder of the loaded ggml library, or [file] alone if it is
+/// not found. Only Linux and Android list what a process has loaded.
+String _besideGgml(String file) {
+  try {
+    for (final line in File('/proc/self/maps').readAsLinesSync()) {
+      final at = line.indexOf('/');
+      if (at < 0 || !line.endsWith('/libggml-base.so')) continue;
+      final library = line.substring(at);
+      return '${library.substring(0, library.lastIndexOf('/'))}/$file';
+    }
+  } on FileSystemException {
+    // Not Linux or Android.
+  }
+  return file;
 }
 
 /// Throws an [ArgumentError] unless [endpoint] is `host:port` with an address

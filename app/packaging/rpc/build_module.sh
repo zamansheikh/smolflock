@@ -44,9 +44,12 @@ case $system in
     ;;
   android)
     ndk=${ANDROID_NDK:?Set ANDROID_NDK to the Android NDK}
+    # The module carries its own C++ library: llamadart's libggml-base.so does
+    # not export it, and a module that expects it there cannot be loaded.
     cmake -S "$source" -B "$source/build-android" "${options[@]}" -DGGML_CPU=OFF \
       -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
-      -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 >/dev/null
+      -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DANDROID_STL=c++_static \
+      "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--exclude-libs,ALL" >/dev/null
     cmake --build "$source/build-android" --target ggml-rpc -j 4 >/dev/null
     # llamadart's Android bundle already has libggml-base.so of this version.
     "$ndk"/toolchains/llvm/prebuilt/*/bin/llvm-strip -o "$out/libggml-rpc.so" \
