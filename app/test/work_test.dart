@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smolflock/smolflock.dart';
@@ -96,6 +97,59 @@ void main() {
       expect(cancelled.existsSync(), isFalse);
     },
   );
+
+  testWidgets('files dropped on a computer are added like chosen ones', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1080, 760)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final key = (await tester.runAsync(FlockKey.generate))!;
+    final settings = Settings.load(folder);
+    File('${folder.path}/notes.txt').writeAsStringSync('Buy milk.');
+    File('${folder.path}/photo.png').writeAsBytesSync([0x89, 0x50, 0xff, 0xfe]);
+    await tester.pumpWidget(
+      SmolFlockApp(
+        settings: settings,
+        lender: Lender(phone: Computer(), settings: settings, announce: false),
+        model: LocalModel(
+          settings: settings,
+          store: ModelStore(folder, models: testModels),
+        ),
+        chats: ChatStore(folder),
+        updates: Updates(settings: settings),
+        initialKey: key,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Work').first);
+    await tester.pumpAndSettle();
+
+    // What the system sends when files are dragged in and let go.
+    Future<void> system(String method, Object arguments) =>
+        tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+          'desktop_drop',
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall(method, arguments),
+          ),
+          (_) {},
+        );
+    await system('entered', [300.0, 300.0]);
+    await tester.pump();
+    expect(find.text('Drop text files to add them'), findsOneWidget);
+    await tester.runAsync(() async {
+      await system('performOperation', [
+        '${folder.path}/notes.txt',
+        '${folder.path}/photo.png',
+      ]);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Drop text files to add them'), findsNothing);
+    expect(find.widgetWithText(InputChip, 'notes.txt'), findsOneWidget);
+    expect(find.text('Not a text file: photo.png'), findsOneWidget);
+  });
 
   for (final size in [const Size(1080, 760), const Size(420, 560)]) {
     testWidgets('the computer layout fits in $size', (tester) async {

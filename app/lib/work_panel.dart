@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -139,6 +140,40 @@ class _WorkPanelState extends State<WorkPanel> {
         ),
       ],
     );
+    await _read(files);
+  }
+
+  /// Files can also be dragged into the window, on a computer.
+  static final _canDrop =
+      Platform.isLinux || Platform.isMacOS || Platform.isWindows;
+  bool _dragging = false;
+
+  /// The files in a dropped folder, and in the folders inside it.
+  static Iterable<XFile> _flat(Iterable<DropItem> items) sync* {
+    for (final item in items) {
+      if (item is DropItemDirectory) {
+        yield* _flat(item.children);
+      } else {
+        yield item;
+      }
+    }
+  }
+
+  /// A file dropped on a Mac may only be read while the app holds its bookmark.
+  static Future<List<int>> _bytes(XFile file) async {
+    final bookmark = file is DropItem ? file.extraAppleBookmark : null;
+    if (bookmark == null || bookmark.isEmpty) return file.readAsBytes();
+    final drop = DesktopDrop.instance;
+    await drop.startAccessingSecurityScopedResource(bookmark: bookmark);
+    try {
+      return await file.readAsBytes();
+    } finally {
+      await drop.stopAccessingSecurityScopedResource(bookmark: bookmark);
+    }
+  }
+
+  /// Adds chosen or dropped files, and names those that are not text.
+  Future<void> _read(Iterable<XFile> files) async {
     final unreadable = <String>[];
     for (final file in files) {
       try {
@@ -146,8 +181,11 @@ class _WorkPanelState extends State<WorkPanel> {
         for (var i = 2; _files.containsKey(name); i++) {
           name = '${file.name} ($i)';
         }
-        _files[name] = utf8.decode(await file.readAsBytes());
+        _files[name] = utf8.decode(await _bytes(file));
       } on FormatException {
+        unreadable.add(file.name);
+      } on FileSystemException {
+        // Such as a folder that arrives without its files.
         unreadable.add(file.name);
       }
     }
@@ -167,7 +205,26 @@ class _WorkPanelState extends State<WorkPanel> {
   );
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
+  Widget build(BuildContext context) {
+    final page = _page(context);
+    if (!_canDrop) return page;
+    return DropTarget(
+      onDragEntered: (_) => setState(() => _dragging = !_work.isRunning),
+      onDragExited: (_) => setState(() => _dragging = false),
+      onDragDone: (details) {
+        setState(() => _dragging = false);
+        if (!_work.isRunning) unawaited(_read(_flat(details.files)));
+      },
+      child: Stack(
+        children: [
+          page,
+          if (_dragging) const Positioned.fill(child: _DropHere()),
+        ],
+      ),
+    );
+  }
+
+  Widget _page(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([_work, _work.link]),
     builder: (context, _) {
       final skill = _skill;
@@ -478,5 +535,34 @@ class _Results extends StatelessWidget {
         ),
       ],
     ],
+  );
+}
+
+/// Shows that the Work screen takes the files being dragged over it.
+class _DropHere extends StatelessWidget {
+  const _DropHere();
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Container(
+      margin: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Brand.ink.withValues(alpha: 0.88),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Brand.sun, width: 2),
+      ),
+      alignment: Alignment.center,
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.file_download_outlined, size: 44, color: Brand.sun),
+          SizedBox(height: 12),
+          Text(
+            'Drop text files to add them',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    ),
   );
 }

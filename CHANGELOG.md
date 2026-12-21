@@ -11,6 +11,7 @@
 - Skills can limit how long an answer is compared with its text: `max_ratio`, `min_ratio`.
 - **Quiz** skill: questions to practise with, and their answers, from a text.
 - **Tone** skill: make a text more formal or more friendly.
+- On a computer, **drag files into Work** instead of choosing them.
 - **An iPhone app**, for now only for people who build it themselves. It lends the phone
   while the app is open.
 
