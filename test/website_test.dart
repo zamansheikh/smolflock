@@ -30,6 +30,16 @@ void main() {
     }
   });
 
+  test('sends Android phones to Google Play', () {
+    expect(
+      page,
+      contains(
+        'data-system="android" '
+        'href="https://play.google.com/store/apps/details?id=com.silifton.smolflock"',
+      ),
+    );
+  });
+
   test('loads nothing from anywhere else', () {
     final style = File('website/style.css').readAsStringSync();
     final script = File('website/main.js').readAsStringSync();
