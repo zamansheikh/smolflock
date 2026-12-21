@@ -176,7 +176,7 @@ class Skill {
         if (answer.trim().isEmpty)
           'the answer is empty'
         else
-          for (final check in checks) ?check.problem(answer.trim()),
+          for (final check in checks) ?check.problem(answer.trim(), input),
       ],
     );
   }
@@ -386,6 +386,10 @@ class _Check {
   final Object? value;
 
   static const _numbers = {'max_words', 'min_words'};
+  static const _ratios = {'max_ratio', 'min_ratio'};
+
+  /// Shorter texts change length too much to compare, such as a heading.
+  static const _shortest = 40;
   static const _texts = {'matches', 'not_matches', 'one_of', 'json_keys'};
 
   static _Check parse(Object? source) {
@@ -398,10 +402,13 @@ class _Check {
       if (_texts.contains(kind) && value is String) {
         return _Check(kind as String, value);
       }
+      if (_ratios.contains(kind) && value is num && value > 0) {
+        return _Check(kind as String, value.toDouble());
+      }
     }
     throw FormatException(
       'Unknown check "$source". Use json, '
-      '${[..._numbers, ..._texts].map((k) => '$k: ...').join(', ')}.',
+      '${[..._numbers, ..._ratios, ..._texts].map((k) => '$k: ...').join(', ')}.',
     );
   }
 
@@ -412,9 +419,24 @@ class _Check {
     for (final item in (value! as String).split(',')) item.trim(),
   ];
 
-  String? problem(String answer) {
+  /// Letters and signs, without spaces: comparable across languages, also
+  /// those that do not put spaces between words.
+  static int _length(String text) =>
+      text.runes.where((r) => String.fromCharCode(r).trim().isNotEmpty).length;
+
+  String? problem(String answer, String input) {
     int words() => _wordCount(answer);
     switch (kind) {
+      case 'max_ratio' || 'min_ratio':
+        final text = _length(input);
+        if (text < _shortest) return null;
+        final ratio = _length(answer) / text;
+        final limit = value! as double;
+        final wrong = kind == 'max_ratio' ? ratio > limit : ratio < limit;
+        return wrong
+            ? '${ratio.toStringAsFixed(1)} times as long as the text, '
+                  'the ${kind == 'max_ratio' ? 'limit' : 'minimum'} is $limit'
+            : null;
       case 'max_words':
         final n = words();
         return n > (value! as int) ? '$n words, the limit is $value' : null;

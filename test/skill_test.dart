@@ -135,6 +135,28 @@ void main() {
     expect(problems('  - min_words: 50', '字' * 100), isEmpty);
   });
 
+  test('an answer can be held to the length of its text', () {
+    List<String> problems(String checks, String text, String answer) => _skill(
+      'checks:\n$checks',
+    ).jobsFor(text, source: 'x').single.problemsWith(answer);
+
+    final text = 'The shop opens at nine and closes at six on weekdays.';
+    expect(problems('  - max_ratio: 1.5', text, text), isEmpty);
+    expect(problems('  - max_ratio: 1.5', text, '$text $text'), [
+      '2.0 times as long as the text, the limit is 1.5',
+    ]);
+    expect(problems('  - min_ratio: 0.5', text, 'Open at nine.'), hasLength(1));
+    expect(problems('  - min_ratio: 1', text, text), isEmpty);
+    // Spaces do not count, so Thai and Chinese compare fairly.
+    expect(problems('  - max_ratio: 1.2', '字' * 50, '字 ' * 50), isEmpty);
+    // A heading may well grow when it is corrected.
+    expect(problems('  - max_ratio: 1.5', 'Intro', 'Introduction'), isEmpty);
+    expect(
+      () => _skill('checks:\n  - max_ratio: none').jobsFor('a', source: 'x'),
+      throwsFormatException,
+    );
+  });
+
   test('mistakes in a skill file are explained', () {
     for (final extra in [
       'colour: red',

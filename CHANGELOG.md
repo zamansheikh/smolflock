@@ -8,6 +8,7 @@
   on the command line.
 - **Search in your chats**, by title or by any message.
 - **Save a chat to a file** on a computer, with the sources of each answer.
+- Skills can limit how long an answer is compared with its text: `max_ratio`, `min_ratio`.
 - **An iPhone app**, for now only for people who build it themselves. It lends the phone
   while the app is open.
 

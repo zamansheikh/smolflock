@@ -54,11 +54,16 @@ An empty answer always fails. You can add:
 |---|---|
 | `max_words: 60` | has at most 60 words |
 | `min_words: 5` | has at least 5 words |
+| `max_ratio: 1.5` | is at most 1.5 times as long as the text it got |
+| `min_ratio: 0.5` | is at least half as long as the text it got |
 | `one_of: "good, bad"` | is exactly one of these |
 | `json` | is valid JSON |
 | `json_keys: "name, city"` | is a JSON object with these keys |
 | `matches: "^\\d+$"` | matches this regular expression |
 | `not_matches: "I cannot"` | does not match it |
+
+The length is counted in letters and signs without spaces, so it works for Chinese and
+Thai too. A text of fewer than 40 of them, such as a heading, is not compared.
 
 ## What makes a good skill
 
