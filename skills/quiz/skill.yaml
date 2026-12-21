@@ -1,0 +1,34 @@
+name: quiz
+description: Make questions to practise with, and their answers, from a text.
+
+system: >-
+  You write quiz questions for students. Every question must be answered by
+  the text itself, and every answer must be in it. Write in the language of
+  the text.
+prompt: |
+  Write {{count}} questions about this text, each with its answer. Use this
+  form and nothing else:
+
+  1. Question
+     Answer: the answer
+
+  Text:
+  {{input}}
+
+params:
+  count: 5
+
+split: words
+max_words: 900
+finish: |
+  These are quiz questions about the parts of one text, in order. Choose the
+  {{count}} best, so that together they cover the whole text, and number them
+  again. Keep the form, with each answer under its question. Reply with the
+  questions only.
+
+  {{input}}
+
+temperature: 0.2
+max_tokens: 700
+checks:
+  - matches: 'Answer:'

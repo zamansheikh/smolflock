@@ -15,6 +15,8 @@ Future<List<Skill>> loadSkills() async => [
     'classify',
     'extract',
     'simplify',
+    'tone',
+    'quiz',
   ])
     Skill.parse(
       await rootBundle.loadString('packages/smolflock/skills/$name/skill.yaml'),

@@ -58,6 +58,8 @@ class _WorkPanelState extends State<WorkPanel> {
     'classify': (Icons.label_outline_rounded, 'Label'),
     'extract': (Icons.data_object_rounded, 'Extract'),
     'simplify': (Icons.lightbulb_outline_rounded, 'Simplify'),
+    'tone': (Icons.record_voice_over_outlined, 'Tone'),
+    'quiz': (Icons.quiz_outlined, 'Quiz'),
   };
   static const _questions = {
     'sentences': ('Longest summary, in sentences', ''),
@@ -65,6 +67,8 @@ class _WorkPanelState extends State<WorkPanel> {
     'language': ('Which language is the text in?', 'English'),
     'labels': ('Which labels?', 'positive, negative, neutral'),
     'fields': ('What should it find?', 'name, city, email'),
+    'tone': ('Which tone?', 'formal, or friendly'),
+    'count': ('How many questions?', ''),
   };
 
   final _text = TextEditingController();

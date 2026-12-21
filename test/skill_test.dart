@@ -203,6 +203,30 @@ void main() {
     },
   );
 
+  test('the quiz skill asks for questions with answers, and merges them', () {
+    final skill = SkillLibrary([Directory('skills')]).find('quiz');
+    final jobs = skill.jobsFor('The river is long.', source: 'x');
+    expect(jobs.single.prompt, contains('Write 5 questions'));
+    expect(jobs.single.prompt, contains('The river is long.'));
+    expect(jobs.single.problemsWith('1. Where?\n   Answer: here'), isEmpty);
+    expect(jobs.single.problemsWith('I cannot do that.'), hasLength(1));
+    final more = skill.jobsFor('a', source: 'x', params: {'count': '3'});
+    expect(more.single.prompt, contains('Write 3 questions'));
+  });
+
+  test('the tone skill needs a tone and keeps each paragraph', () {
+    final skill = SkillLibrary([Directory('skills')]).find('tone');
+    expect(() => skill.jobsFor('Hi.', source: 'x'), throwsFormatException);
+    final jobs = skill.jobsFor(
+      'hey, send me the file.\n\nthanks',
+      source: 'x',
+      params: {'tone': 'formal'},
+    );
+    expect(jobs, hasLength(2));
+    expect(jobs.first.prompt, contains('sounds formal'));
+    expect(jobs.first.system, contains('Keep the meaning'));
+  });
+
   test('the simplify skill works paragraph by paragraph', () {
     final skill = SkillLibrary([Directory('skills')]).find('simplify');
     final jobs = skill.jobsFor(
